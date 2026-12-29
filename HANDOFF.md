@@ -1,7 +1,7 @@
 # Anatomy by Subash · continuation guide
 
 ## Remaining work
-- [ ] Generate and verify the personal offline edition from the 11 local uploads. Keep original PDFs and full rendered pages out of public Git. Only the eight approved sample slides and licensed web references can ship publicly.
+- [x] Generated a personal offline edition from the 11 local uploads. Keep original PDFs and full rendered pages out of public Git.
 - [ ] Verify all 227 pages, chart orientations, 19 station selection, and interactive flows in the personal edition.
 - [ ] Refresh GitHub instructions and the downloadable preview so the first prototype does not get mistaken for the current work.
 - [ ] Have a qualified instructor review the likely viva questions and scoring points, and confirm ambiguous chart leaders (especially basal nuclei, Charts p. 46). These are revision aids, not official marking keys.
@@ -14,6 +14,7 @@ The user requested a swarm to extend the first approved direction. Keep the dark
 - app.js and app.css control the single-page UI. viewer.js and viewer.css control markers, opacity, zoom, panning, rotation, fullscreen and touch. histology.js, limbs.js, neuro.js and charts.js supply 152 topics and 365 inferred viva questions. references.js and refs/CREDITS.md cover 123 web illustrations. config.js selects the public sample mode. tools/college.py renders PDFs locally.
 - GitHub checkpoints cf6a9c5 (histology), 250bfb0 (topic map and viewer), 7312fbb (web figures) and b211df4 (integration). Public desktop and phone Chromium checks passed for Atlas, bookmarks, notes, comparisons, viva follow-ups, answer forms, review and reload persistence. State is local to a browser and device.
 - Next command from repo root if private render cache is absent: python tools/college.py /workspace/attachments /workspace/Anatomy/college (PyMuPDF 1.26.6). Existing cache contains 227 page images and 32 fields.
+- Export from the repo root with python tools/export.py ../Anatomy/Anatomy.html --college ../Anatomy/college or omit --college for a shareable sample. The export includes offline figures and viewer scripts. Never copy the full edition into Git.
 
 ## Sources
 
