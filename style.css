@@ -1295,3 +1295,44 @@ dialog .kicker {
     scroll-margin-block: 74px;
   }
 }
+
+/* Keep keyboard navigation clear of the sticky header and phone tab bar. */
+html {
+  scroll-padding-top: calc(var(--top) + 10px);
+}
+.filters .toggle {
+  min-height: 36px;
+}
+.chips button:focus-visible {
+  outline-offset: -3px;
+}
+@media (max-width: 980px) {
+  .bar .utility button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .filters .chips button {
+    min-height: 38px;
+  }
+  .tile > .icon {
+    width: 36px;
+    height: 36px;
+  }
+  dialog .chapter,
+  .dialogHead .icon {
+    min-height: 44px;
+  }
+  .dialogHead .icon {
+    min-width: 44px;
+  }
+}
+@media (min-width: 756px) and (max-width: 840px) {
+  .bar nav {
+    gap: 14px;
+  }
+}
+@media (max-width: 755px) {
+  html {
+    scroll-padding-bottom: calc(72px + env(safe-area-inset-bottom));
+  }
+}

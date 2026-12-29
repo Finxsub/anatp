@@ -11,10 +11,9 @@ window.photos = (() => {
     for (const name of names.split('|')) {
       result[name] = {
         src, url, kind: 'Photo',
-        caption: 'Specimen photo · ' + level + (point ? ' · draft marker' : ' · regional view') +
+        caption: 'Specimen photo · ' + level + (point ? '' : ' · regional view') +
           (reduced ? ' · low resolution' : ''),
         source: 'U.S. National Library of Medicine · Visible Human',
-        pins: point ? [[...point, level + ' (approx.)']] : [],
       };
     }
   }

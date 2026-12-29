@@ -108,11 +108,11 @@ function college(key, role = '') {
 
 const referenceByPath = new Map(references.map((im) => [im.src, im]));
 function gallery(t, crop) {
-  const { first, page, pins, caption, refs = [], omit = [] } = imageSelection[t.name] || {};
+  const { first, page, caption, refs = [], omit = [] } = imageSelection[t.name] || {};
   const collegeImages = crop ? [crop] : [];
   if (page) {
     collegeImages.push({
-      group: 'College', src: first, pins, caption: caption || t.name, source: 'College · ' + cite(page),
+      group: 'College', src: first, caption: caption || t.name, source: 'College · ' + cite(page),
     });
   }
 
@@ -137,10 +137,12 @@ function gallery(t, crop) {
     window.photos?.[t.name],
     ...refs.map((id) => referenceByPath.get('refs/' + id + '.webp')),
   ].filter(Boolean).map((im) => ({
-    ...im,
+    src: im.src,
+    caption: im.caption,
+    url: im.url,
+    kind: im.kind,
     group: 'External',
     source: 'External · ' + im.source,
-    pins: im.src === first && pins ? pins : im.pins,
   }));
   return [...collegeImages, ...external];
 }
@@ -160,7 +162,6 @@ for (const [id, t] of topics.entries()) {
     src: 'college/' + cropId + '.jpg',
     caption: t.name,
     source: 'College · ' + cite(t.pages[0]),
-    pins: t.pins,
   } : null;
   t.exam = crop || (t.blind ? college(t.blind) : null);
   t.images = gallery(t, crop);
@@ -191,6 +192,29 @@ const state = {
   record: false,
   ...stored,
 };
+
+// Restore valid progress even when an old selection no longer exists.
+const validId = (id) => Number.isInteger(id) && !!topics[id];
+for (const name of ['saved', 'seen']) {
+  state[name] = Array.isArray(state[name]) ? [...new Set(state[name].filter(validId))] : [];
+}
+for (const name of ['notes', 'grade', 'scroll', 'drafts']) {
+  if (!state[name] || typeof state[name] !== 'object' || Array.isArray(state[name])) state[name] = {};
+}
+if (!Number.isInteger(state.tab) || !tabs[state.tab]) state.tab = 0;
+if (!Number.isInteger(state.ch) || !chapters[state.ch]) state.ch = 0;
+if (!validId(state.detail) || topics[state.detail].ch !== state.ch) state.detail = null;
+if (!groups(state.ch).includes(state.group) || (state.detail != null && topics[state.detail].group !== state.group))
+  state.group = '';
+if (!Number.isInteger(state.book) || !counts[state.book - 1]) state.book = null;
+if (!validId(state.viva)) state.viva = 0;
+if (!Number.isInteger(state.q) || !topics[state.viva].viva[state.q]) state.q = 0;
+if (!Array.isArray(state.pair) || state.pair.length !== 2 || !state.pair.every(validId) || state.pair[0] === state.pair[1])
+  state.pair = [0, 4];
+const run = state.run;
+if (run && (!Array.isArray(run.queue) || !run.queue.every(id => validId(id) && topics[id].testable)
+  || !Number.isInteger(run.n) || run.n < 0 || run.n > run.queue.length)) state.run = null;
+
 function persist() {
   try {
     localStorage.setItem(key, JSON.stringify(state));
@@ -199,14 +223,14 @@ function persist() {
   }
 }
 let viewers = [];
-function viewer(id, images, practice = false) {
+function viewer(id, images, practice = false, slot = viewers.length) {
   if (!images.length) return;
   const mount = mountViewer(
     $('#' + id),
     images.map((im) => ({ ...im, src: media(im.src) })),
     { practice },
   );
-  viewers.push(mount);
+  viewers[slot] = mount;
 }
 function header(text, label, tools = '') {
   return `<div class="screenTitle split wrap"><div><div class="kicker">${esc(label)}</div><h1>${esc(text)}</h1></div>${tools}</div>`;
@@ -228,15 +252,16 @@ function tags(t) {
   return `<small class="group" style="--color:${colors[groups(t.ch).indexOf(t.group) % 6]}">${esc(t.group)}</small>`;
 }
 function card(t) {
-  const cover = state.hidden ? t.exam : t.cover;
-  const count = state.hidden ? 1 : t.images.filter((im) => im.group === cover?.group).length;
+  const hidden = state.tab === 0 && state.hidden;
+  const cover = hidden ? t.exam : t.cover;
+  const count = hidden ? 1 : t.images.filter((im) => im.group === cover?.group).length;
   const tilt = cover?.quarterTurns ? 'rotate(' + 90 * cover.quarterTurns + 'deg)' : 'none';
   return `<article class="tile"><button onclick="inspect(${t.id})">
  <span class="photo ${t.ch === 0 ? '' : 'art'}" style="--scale:1;--y:50%">
  ${!cover ? icon(chapters[t.ch][1], 50) : `<img loading="lazy" class="${cover.quarterTurns % 2 ? 'turned' : ''}" style="transform:${tilt}" src="${media(cover.src)}" alt="">`}
  ${cover ? `<span class="stack">${cover.group}${count > 1 ? icon('layers-2', 13) + count : ''}</span>` : ''}
  ${state.grade[t.id] ? `<span class="rated">${icon(state.grade[t.id] === 'again' ? 'rotate-ccw' : 'check', 13)}</span>` : ''}</span>
- <span class="caption"><strong>${state.hidden ? 'Topic ' + (t.id + 1) : esc(t.name)}</strong>${state.hidden ? '<small>Reveal</small>' : tags(t)}</span></button>${bookmark(t.id)}</article>`;
+ <span class="caption"><strong>${hidden ? 'Topic ' + (t.id + 1) : esc(t.name)}</strong>${hidden ? '<small>Reveal</small>' : tags(t)}</span></button>${bookmark(t.id)}</article>`;
 }
 function grid(items) {
   return '<div class="grid">' + items.map(card).join('') + '</div>';
@@ -247,6 +272,7 @@ function chapter(i) {
 }
 function filterGroup(i) {
   state.group = groups(state.ch)[i] || '';
+  rememberLocation();
   persist();
   document
     .querySelectorAll('.filters .chips button')
@@ -302,7 +328,8 @@ function detail() {
  <button class="toggle" aria-pressed="${!!state.recall}" onclick="toggleRecall(this)">Recall mode<i></i></button></div>
  <div id="study-answers">${answers(t, state.recall)}</div>
  <div class="source">${icon('file-text', 15)}${t.pages.map(cite).join(' · ')}</div>
- <div class="rule"></div><label for="note">My notes</label><textarea id="note" placeholder="Add a memory cue…" oninput="state.notes[${id}]=this.value;persist()">${esc(state.notes[id])}</textarea></section></div>`;
+ <div class="rule"></div><label for="note">My notes</label><textarea id="note" placeholder="Add a memory cue…" oninput="state.notes[${id}]=this.value;persist()"></textarea></section></div>`;
+  $('#note').value = state.notes[id] ?? '';
   viewer('primary', t.images);
 }
 
@@ -349,22 +376,33 @@ function compareGroup(i = selected()[0].id) {
     topics[0];
   go({ tab: 1, pair: [i, second.id] }, true);
 }
+function comparisonPane(k) {
+  const t = topics[state.pair[k]];
+  return `${picker(t.id, 'changeComparison(' + k + ', +this.value)', state.pair[1 - k])}
+    <div id="view${k}"></div><div class="box"><div class="split">${tags(t)}${bookmark(t.id)}</div><h3>${esc(t.name)}</h3>${answers(t)}</div>`;
+}
+function changeComparison(k, id) {
+  // Replace only this viewer so the other pane keeps its source, image and zoom.
+  state.pair[k] = id;
+  const pane = $('#view' + k).parentElement;
+  viewers[k].destroy();
+  pane.innerHTML = comparisonPane(k);
+  viewer('view' + k, topics[id].images, false, k);
+  for (const option of $('#view' + (1 - k)).parentElement.querySelectorAll(':scope > select option'))
+    option.disabled = +option.value === id;
+  pane.querySelector(':scope > select').focus({ preventScroll: true });
+  rememberLocation();
+  persist();
+}
 function compare() {
-  const pair = state.pair;
   main.innerHTML =
     header(
       'Compare',
       'Across chapters',
       btn('Swap', 'go({pair:state.pair.slice().reverse()})', 'arrow-left-right'),
     ) +
-    `<div class="pair twins">${pair
-      .map((id, k) => {
-        const t = topics[id];
-        return `<div>${picker(id, 'state.pair[' + k + ']=+this.value;render(false)', pair[1 - k])}
- <div id="view${k}"></div><div class="box"><div class="split">${tags(t)}${bookmark(id)}</div><h3>${esc(t.name)}</h3>${answers(t)}</div></div>`;
-      })
-      .join('')}</div>`;
-  pair.forEach((id, k) => viewer('view' + k, topics[id].images));
+    `<div class="pair twins"><div>${comparisonPane(0)}</div><div>${comparisonPane(1)}</div></div>`;
+  state.pair.forEach((id, k) => viewer('view' + k, topics[id].images));
 }
 function saved() {
   const list = state.saved.map((i) => topics[i]);
@@ -389,7 +427,7 @@ function searchSlides() {
     $('#results').innerHTML =
       topics
         .filter((t) =>
-          [t.name, t.group, chapters[t.ch][0], ...t.viva.flat()].join(' ').toLowerCase().includes(q),
+          [t.name, t.group, chapters[t.ch][0], ...t.qa.flat(2), ...t.viva.flat()].join(' ').toLowerCase().includes(q),
         )
         .sort((x, y) => Number(y.name.toLowerCase().includes(q)) - Number(x.name.toLowerCase().includes(q)))
         .map(
@@ -433,23 +471,23 @@ function start(list) {
     return popup('Study set', '<div class="pad">No eligible college stations in this selection.</div>');
   go({ tab: 2, run: { queue, n: 0, shown: false } }, true);
 }
+function prompts(t) {
+  if (t.ch === 0) return ['Identify this slide.', 'Finding 1', 'Finding 2', 'Finding 3'];
+  const questions = t.qa.map(([q]) => q);
+  if (t.exam) questions.unshift('Identify the specimen or chart.');
+  return questions;
+}
 function questions(t) {
-  const q =
-    t.ch === 0
-      ? [
-          ['Identify this slide.', [t.name]],
-          ...Array.from({ length: 3 }, (_, n) => ['Finding ' + (n + 1), []]),
-        ]
-      : [...(t.exam ? [['Identify the specimen or chart.', [t.name]]] : []), ...t.qa];
-  return q
+  return prompts(t)
     .map(
-      ([question], n) =>
-        `<label>${esc(question)}<textarea aria-label="${esc(question)}" rows="${t.ch === 0 ? 1 : 2}" oninput="saveDraft(${t.id},${n},this.value)" placeholder="Your answer">${esc(state.drafts?.[t.id]?.[n])}</textarea></label>`,
+      (question, n) =>
+        `<label>${esc(question)}<textarea aria-label="${esc(question)}" rows="${t.ch === 0 ? 1 : 2}" oninput="saveDraft(${t.id},${n},this.value)" placeholder="Your answer"></textarea></label>`,
     )
     .join('');
 }
 function saveDraft(id, n, value) {
-  ((state.drafts ??= {})[id] ??= [])[n] = value;
+  if (!Array.isArray(state.drafts[id])) state.drafts[id] = [];
+  state.drafts[id][n] = value;
   persist();
 }
 function examTools() {
@@ -463,7 +501,7 @@ function practice() {
       `<section class="box"><h2>${run ? 'Set complete' : 'Choose your set'}</h2><p class="muted">19 stations × 4 marks · ${chapters[state.ch][0]} selected</p>${examTools()}</section>`;
     return;
   }
-  const { n, queue, shown } = run;
+  const { n, queue } = run;
   const t = topics[queue[n]];
   main.innerHTML =
     header('OSPE practice', 'College material only', btn('Choose set', 'chooseSet()', 'layers-3')) +
@@ -472,26 +510,30 @@ function practice() {
  ${t.exam ? '' : `<div class="box"><div class="kicker">${chapters[t.ch][0]} · Recall</div><h2>${esc(t.name)}</h2><small>${cite(t.pages[0])}</small></div>`}
  <div class="split record"><span>Station ${n + 1} / ${queue.length}</span><div class="row">${n ? smallBtn('chevron-left', 'Previous station', 'step(-1)') : ''}${n + 1 < queue.length ? smallBtn('chevron-right', 'Next station', 'step(1)') : ''}</div></div>
  <div class="barline"><div style="width:${((n + 1) / queue.length) * 100}%"></div></div></div>
- <section class="box" id="model">
- ${
-   shown
-     ? `<div class="kicker">Model answer</div><h2>${esc(t.name)}</h2>${answers(t)}
- <details open class="response"><summary>Your answers</summary><ol>${(state.drafts?.[t.id] || []).map((a) => '<li>' + esc(a || '—') + '</li>').join('') || '<li>—</li>'}</ol></details>
- <div class="tools">${btn('Review again', "rate('again')", 'rotate-ccw')}${btn('Got it', "rate('got')", 'check', true)}</div>
- <div class="source">${cite(t.pages[0])}<button onclick="reveal(false)">Edit answers</button></div>`
-     : `<div class="kicker">Your answer</div>${questions(t)}<div class="tools">${btn('Show model answer', 'reveal(true)', 'scan-eye', true)}${btn('Clear', 'clearDraft()', 'rotate-ccw')}</div>`
- }
- </section></div>`;
+ <section class="box" id="model"></section></div>`;
+  drawPracticeAnswers(t);
   if (t.exam) viewer('test', [t.exam], true);
 }
+function drawPracticeAnswers(t) {
+  $('#model').innerHTML = state.run.shown
+     ? `<div class="kicker">Model answer</div><h2>${esc(t.name)}</h2>${answers(t)}
+ <details open class="response"><summary>Your answers</summary><ol>${prompts(t).map((_, i) => '<li>' + esc(state.drafts[t.id]?.[i] || '—') + '</li>').join('')}</ol></details>
+ <div class="tools">${btn('Review again', "rate('again')", 'rotate-ccw')}${btn('Got it', "rate('got')", 'check', true)}</div>
+ <div class="source">${cite(t.pages[0])}<button onclick="reveal(false)">Edit answers</button></div>`
+     : `<div class="kicker">Your answer</div>${questions(t)}<div class="tools">${btn('Show model answer', 'reveal(true)', 'scan-eye', true)}${btn('Clear', 'clearDraft()', 'rotate-ccw')}</div>`;
+  main.querySelectorAll('#model textarea').forEach((field, i) => {
+    field.value = state.drafts[t.id]?.[i] ?? '';
+  });
+}
 function clearDraft() {
-  if (state.drafts) delete state.drafts[state.run.queue[state.run.n]];
+  delete state.drafts[state.run.queue[state.run.n]];
   document.querySelectorAll('#model textarea').forEach((el) => (el.value = ''));
   persist();
 }
 function step(by) {
   state.run.n += by;
   state.run.shown = false;
+  rememberLocation();
   render();
 }
 function rate(value) {
@@ -502,15 +544,17 @@ function rate(value) {
 }
 function reveal(shown) {
   state.run.shown = shown;
-  render(false);
-  if (innerWidth < 981) $('#model').scrollIntoView({ block: 'start' });
+  drawPracticeAnswers(topics[state.run.queue[state.run.n]]);
+  rememberLocation();
+  persist();
+  $('#model').scrollTop = 0;
+  if (innerWidth < 981 || innerHeight < 540) $('#model').scrollIntoView({ block: 'start' });
 }
 function ask(id) {
   go({ tab: 3, viva: id, q: 0, answer: false }, true);
 }
 function viva() {
-  const t = topics[state.viva],
-    chain = t.viva;
+  const t = topics[state.viva];
   main.innerHTML =
     header(
       'Viva',
@@ -521,9 +565,9 @@ function viva() {
  <div class="split"><div class="kicker">Topic · ${esc(t.group)}</div>${bookmark(t.id)}</div>
  <h2>${esc(t.name)}</h2><div id="chain"></div>${reviewNote(t)}<p class="source">Viva prompts are for revision. Check answers with your instructor.</p><div class="source">${t.pages.map(cite).join(' · ')}</div></div></div>`;
   viewer('oral', t.images);
-  drawChain();
+  drawChain(false);
 }
-function drawChain() {
+function drawChain(scroll = true) {
   const t = topics[state.viva];
   $('#chain').innerHTML =
     t.viva
@@ -535,6 +579,8 @@ function drawChain() {
       .join('') +
     `<div class="tools">${!state.answer ? btn('Reveal answer', 'state.answer=true;drawChain()', 'mic', true) : state.q < t.viva.length - 1 ? btn('Follow-up', 'state.q++;state.answer=false;drawChain()', 'arrow-right', true) : btn('Next topic', 'ask(' + ((t.id + 1) % topics.length) + ')', 'arrow-right', true)}
  ${btn('Restart', 'state.q=0;state.answer=false;drawChain()', 'rotate-ccw')}</div>`;
+  if (scroll) $('#chain .tools').scrollIntoView({ block: 'nearest' });
+  rememberLocation();
   persist();
 }
 
@@ -610,16 +656,44 @@ const loc = () => ({
   group: state.group,
   detail: state.detail,
   book: state.book,
+  // Store only the active view. Back should never undo notes, grades or bookmarks.
+  ...(state.tab === 1 && { pair: state.pair }),
+  ...(state.tab === 2 && { run: state.run }),
+  ...(state.tab === 3 && { viva: state.viva, q: state.q, answer: state.answer }),
 });
-const scrollKey = () => (state.tab === 0 ? 'atlas' + state.ch + '-' + state.detail : state.tab);
+function rememberLocation() {
+  try {
+    history.replaceState(loc(), '');
+  } catch {}
+}
+function scrollKey() {
+  if (state.tab === 0) return 'atlas' + state.ch + '-' + (state.detail ?? state.group);
+  if (state.tab === 3) return 'viva' + state.viva;
+  if (state.tab === 5 && state.book) return 'book' + state.book;
+  return state.tab;
+}
+// On wider screens the text beside a study image scrolls independently.
+function saveScroll() {
+  const id = scrollKey();
+  state.scroll[id] = scrollY;
+  const pane = main.querySelector('.study > .box');
+  if (pane) state.scroll['pane-' + id] = pane.scrollTop;
+}
+function restoreScroll() {
+  const id = scrollKey();
+  scrollTo(0, state.scroll[id] || 0);
+  const pane = main.querySelector('.study > .box');
+  if (pane) pane.scrollTop = state.scroll['pane-' + id] || 0;
+}
 function go(update, top = false) {
-  state.scroll[scrollKey()] = scrollY;
+  saveScroll();
   Object.assign(state, update);
   try {
     history.pushState(loc(), '');
   } catch {}
   render(false);
-  scrollTo(0, top ? 0 : state.scroll[scrollKey()] || 0);
+  if (top) scrollTo(0, 0);
+  else restoreScroll();
 }
 function navigate(tab) {
   if (state.tab === tab && tab === 0) return go({ detail: null });
@@ -630,13 +704,14 @@ function navigate(tab) {
 }
 addEventListener('popstate', (e) => {
   if (e.state?.tab != null) {
+    saveScroll();
     Object.assign(state, e.state);
     render(false);
-    scrollTo(0, state.scroll[scrollKey()] || 0);
+    restoreScroll();
   }
 });
 addEventListener('pagehide', () => {
-  state.scroll[scrollKey()] = scrollY;
+  saveScroll();
   persist();
 });
 document.addEventListener('keydown', (e) => {
@@ -665,7 +740,7 @@ try {
   history.replaceState(loc(), '');
 } catch {}
 render(false);
-scrollTo(0, state.scroll[scrollKey()] || 0);
+restoreScroll();
 
 function chooseSet() {
   popup('Practice sets', '<div class="pad">' + examTools() + '</div>');
