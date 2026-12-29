@@ -2,6 +2,14 @@
 
 The site is static. Serve only `site/`. Its images are already rendered, so running it needs no build or external services.
 
+From the repository root, start a local server and open http://127.0.0.1:3000/.
+
+```sh
+python3 -m http.server 3000 --bind 127.0.0.1 --directory site
+```
+
+GitHub Pages serves the root of `gh-pages`. Release v1.0.0 points to the same site-only commit so the GitHub ZIP opens directly after extraction. For future releases, publish the tested `site/` tree to that branch, tag its commit and update the download link in the README. Changes to `main` alone do not update the live site.
+
 ## Check a change
 
 From the repository root, use Node.js for the audit and Python 3 with Playwright and Chromium for browser checks.

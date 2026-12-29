@@ -2,15 +2,13 @@
 
 Study practical anatomy across **9 chapters and 152 topics**. Compare specimens, practise a 19-station OSPE, and work through 365 viva questions with follow-ups.
 
+**[Open the atlas](https://finxsub.github.io/anatp/)** · [Download for offline use](https://github.com/Finxsub/anatp/archive/refs/tags/v1.0.0.zip) · [Release notes](https://github.com/Finxsub/anatp/releases/tag/v1.0.0)
+
 ![Histology chapter showing slide groups and the exam breakdown](docs/Atlas.png)
 
 ## Get started
 
-[Download the repository](https://github.com/Finxsub/anatp/archive/refs/heads/main.zip), extract it and open `site/index.html`. For a local server, run the following from the repository root and open http://127.0.0.1:3000/.
-
-```sh
-python3 -m http.server 3000 --bind 127.0.0.1 --directory site
-```
+Open the atlas online or extract the offline ZIP and open `index.html` in its folder. No account or installation is required.
 
 - **Atlas** · Press **/** to search, or use the chapter menu on a [phone](docs/Mobile.png). Open an image to zoom, rotate or adjust markers.
 - **Practice** · Type your responses before revealing the suggested points. Select **Review again** to build a retry list. Stations use college images or text recall. Supplemental figures appear only during study.
