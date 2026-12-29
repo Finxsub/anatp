@@ -477,3 +477,62 @@ body:has(.av-dialog[open]) {
   box-shadow: 0 0 0 2px #30101c, 0 1px 8px #0008;
   pointer-events: none;
 }
+
+.av .av-sources button::after {
+  content: attr(data-count);
+  background: #ffffff10;
+  border-radius: 6px;
+  padding: 2px 6px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.av-position {
+  font-variant-numeric: tabular-nums;
+  background: #202b32;
+  border-radius: 5px;
+  padding: 3px 7px;
+  color: #dbe5e9;
+}
+.av-credit > span:first-of-type {
+  flex: 1 auto;
+}
+.av .av-tools {
+  flex-wrap: wrap;
+}
+.av .av-tools button,
+.av .av-legend button {
+  width: clamp(32px, 10cqw, 40px);
+  height: clamp(36px, 10cqw, 40px);
+}
+.av .av-tools [data-av='expand'] {
+  color: var(--mint);
+  background: #16342f;
+}
+.av .av-tools [data-av='expand']:hover {
+  background: #235246;
+}
+@container inspector (max-width: 277px) {
+  .av .av-tools {
+    justify-content: center;
+  }
+  .av .av-zoom {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+@media (max-height: 500px) {
+  .av-dialog .av {
+    /* Landscape phones need room for the enlarged image above the strip. */
+    min-height: 100%;
+    height: auto;
+  }
+  .av-dialog .av-stage {
+    min-height: 70dvh;
+  }
+  .av-dialog .av-tools {
+    position: sticky;
+    top: 0;
+    background: #10151a;
+    z-index: 2;
+  }
+}

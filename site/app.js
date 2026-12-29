@@ -93,12 +93,57 @@ function cite(key) {
   const [n, p] = key.split('-').map(Number);
   return (n === 0 ? 'OSPE Charts' : n < 8 ? 'Compiled ' + n : 'M1 Charts AT-' + (n - 7)) + ' · p. ' + p;
 }
-const college = (key) => ({
-  quarterTurns: chartTurns[key] || 0,
-  src: 'college/' + key + '.jpg',
-  caption: cite(key),
-  source: 'College material',
-});
+function college(key, role = '') {
+  const page = key.replace(/^clean-/, '');
+  const clean = key !== page;
+  return {
+    group: 'College',
+    // The extracted cord chart is already upright, unlike the full AT-3 page.
+    quarterTurns: key === 'clean-10-3' ? 0 : chartTurns[page] || 0,
+    src: (clean ? 'college-clean/' : 'college/') + page + '.jpg',
+    caption: role ? role + ' · ' + cite(page) : cite(page),
+    source: clean ? 'College · pen layer removed' : 'College material',
+  };
+}
+
+const referenceByPath = new Map(references.map((im) => [im.src, im]));
+function gallery(t, crop) {
+  const { first, page, pins, caption, refs = [], omit = [] } = imageSelection[t.name] || {};
+  const collegeImages = crop ? [crop] : [];
+  if (page) {
+    collegeImages.push({
+      group: 'College', src: first, pins, caption: caption || t.name, source: 'College · ' + cite(page),
+    });
+  }
+
+  // Keep question and answer scans together, including alternate chart versions.
+  const roles = new Map();
+  const pairs = chartPairs[t.name] || [];
+  pairs.forEach(([question, answer], i) => {
+    const suffix = pairs.length > 1 ? ' ' + (i + 1) : '';
+    roles.set(question, 'Question' + suffix);
+    roles.set(answer, 'Answer' + suffix);
+  });
+  const lead = /^\d+-\d+$/.test(first) ? first : page;
+  for (const key of new Set([lead, ...roles.keys(), ...t.pages])) {
+    if (!key || omit.includes(key)) continue;
+    const role = first?.startsWith('refs/') && key === t.pages[0] ? 'Notes' : roles.get(key);
+    collegeImages.push(college(key, role));
+  }
+
+  // Study references are chosen by topic, never inferred from a shared word.
+  const external = [
+    window.plates?.[t.name],
+    window.photos?.[t.name],
+    ...refs.map((id) => referenceByPath.get('refs/' + id + '.webp')),
+  ].filter(Boolean).map((im) => ({
+    ...im,
+    group: 'External',
+    source: 'External · ' + im.source,
+    pins: im.src === first && pins ? pins : im.pins,
+  }));
+  return [...collegeImages, ...external];
+}
 for (const [id, t] of topics.entries()) {
   t.id = id;
   t.pages = [
@@ -109,22 +154,17 @@ for (const [id, t] of topics.entries()) {
       ]),
     ),
   ];
-  t.extra = references.filter((im) =>
-    im.match.some((s) =>
-      new RegExp('\\b' + s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i').test(t.name),
-    ),
-  );
-  const field =
-    t.ch === 0
-      ? { src: 'college/s' + t.field + '.jpg', caption: t.name, source: cite(t.pages[0]), pins: t.pins }
-      : null;
-  const specimen = t.specimen
-    ? { src: 'college/' + t.specimen + '.jpg', caption: t.name, source: cite(t.pages[0]) }
-    : null;
-  t.exam = field || specimen || (t.blind ? college(t.blind) : null);
-  t.images = [...t.pages.map(college), ...t.extra];
-  if (field || specimen) t.images.unshift(field || specimen);
-  t.cover = field || specimen || t.extra[0] || t.images[0];
+  const cropId = t.ch === 0 ? 's' + t.field : t.specimen;
+  const crop = cropId ? {
+    group: 'College',
+    src: 'college/' + cropId + '.jpg',
+    caption: t.name,
+    source: 'College · ' + cite(t.pages[0]),
+    pins: t.pins,
+  } : null;
+  t.exam = crop || (t.blind ? college(t.blind) : null);
+  t.images = gallery(t, crop);
+  t.cover = t.images[0];
   t.testable = !t.studyOnly;
 }
 const key = 'subash.anatomy.v3';
@@ -189,11 +229,12 @@ function tags(t) {
 }
 function card(t) {
   const cover = state.hidden ? t.exam : t.cover;
+  const count = state.hidden ? 1 : t.images.filter((im) => im.group === cover?.group).length;
   const tilt = cover?.quarterTurns ? 'rotate(' + 90 * cover.quarterTurns + 'deg) scale(1.6)' : 'none';
   return `<article class="tile"><button onclick="inspect(${t.id})">
- <span class="photo ${cover?.url ? 'art' : ''}" style="--scale:1;--y:50%">
+ <span class="photo ${cover?.group === 'External' ? 'art' : ''}" style="--scale:1;--y:50%">
  ${!cover ? icon(chapters[t.ch][1], 50) : `<img loading="lazy" style="transform:${tilt}" src="${media(cover.src)}" alt="">`}
- ${!state.hidden && t.images.length > 1 ? `<span class="stack">${icon('layers-2', 13)}${t.images.length}</span>` : ''}
+ ${cover ? `<span class="stack">${cover.group}${count > 1 ? icon('layers-2', 13) + count : ''}</span>` : ''}
  ${state.grade[t.id] ? `<span class="rated">${icon(state.grade[t.id] === 'again' ? 'rotate-ccw' : 'check', 13)}</span>` : ''}</span>
  <span class="caption"><strong>${state.hidden ? 'Topic ' + (t.id + 1) : esc(t.name)}</strong>${state.hidden ? '<small>Reveal</small>' : tags(t)}</span></button>${bookmark(t.id)}</article>`;
 }
@@ -512,6 +553,7 @@ function browse() {
 }
 function progress() {
   if (state.book) return browse();
+  const external = new Set(topics.flatMap((t) => t.images.filter((im) => im.group === 'External').map((im) => im.src)));
   const got = topics.filter((t) => state.grade[t.id] === 'got').length;
   main.innerHTML =
     header('Progress', 'On this device', btn('College pages', 'go({book:2})', 'book-open')) +
@@ -522,7 +564,7 @@ function progress() {
  <div class="rule"></div><div class="kicker">Study priority</div><h2>52 of 76 OSPE marks</h2><p class="muted">Histology, bones, muscles and nerves span 13 stations. Practise one topic per group, then cover the six remaining stations. Viva adds 20 marks.</p>
  <label class="row checkline"><input type="checkbox" ${state.record ? 'checked' : ''} onchange="state.record=this.checked;persist()">Histology record ready · 4 marks</label>
  <div class="rule"></div><div class="kicker">Atlas contents</div><p class="record">9 chapters · ${topics.length} topics · ${topics.reduce((a, t) => a + t.viva.length, 0)} viva prompts</p>
- <p class="record">227 college pages · ${references.length} study figures</p><small>Viva prompts are inferred. Review answers with your instructor.</small></section></div></div>`;
+ <p class="record">227 college pages · ${external.size} external study images</p><small>Viva prompts are inferred. Review answers with your instructor.</small></section></div></div>`;
 }
 function render(top = true) {
   modal.close();

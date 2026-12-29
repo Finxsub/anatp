@@ -27,5 +27,8 @@ def inputs(description):
         scans["college/" + source.name] = path
     if len(scans) != 262:
         parser.error("Incomplete college pack")
+    for pattern in ("figures/*.jpg", "college-clean/*.jpg", "plates/*.webp"):
+        for path in SITE.glob(pattern):
+            scans[path.relative_to(SITE).as_posix()] = path
     args.output.parent.mkdir(parents=True, exist_ok=True)
     return args.output, scans

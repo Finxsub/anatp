@@ -6,3 +6,8 @@ Work on a 2D-only atlas. Keep college pictures first and separate external illus
 - In progress: connect imageSelection and chartPairs, review bones and muscles, improve viewer, package focused figures and static plates.
 - Check real photograph gaps. Wikimedia access returned HTTP 403 here. Do not substitute drawings for photos.
 - Run node tools/audit.cjs, python3 tools/smoke.py and python3 tools/check_pack.py before publishing. See maintenance.md for deployment.
+
+## Second checkpoint
+- 57 static plates generated and visually checked as a contact sheet. Only WebP files are served. Geometry and render tools are outside site/.
+- College and External groups wired across study and comparison. Initial desktop and mobile smoke checks passed on both the source and HTML export.
+- Pending: final bone and muscle college selections, full validation, specimen photos where obtainable.

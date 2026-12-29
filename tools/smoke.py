@@ -102,7 +102,7 @@ def exercise(page):
     search("Clavicle")
     expect(main.locator("#primary .av-plane img")).to_be_visible()
     expect(main.locator("#primary .av-credit")).to_contain_text("Compiled 2 · p. 19")
-    main.locator("#primary .av-strip button").nth(1).click()
+    click("External", main.locator("#primary .av-sources"))
     expect(main.locator("#primary .av-plane img")).to_be_visible()
     expect(main.locator("#primary .av-credit a")).to_be_visible()
     click("Practice")

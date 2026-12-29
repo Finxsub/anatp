@@ -1,4 +1,4 @@
-"""Pack Z-Anatomy meshes for the offline viewer. See docs/maintenance.md."""
+"""Pack Z-Anatomy meshes for static illustrations. See docs/maintenance.md."""
 
 from array import array
 from base64 import b64encode
@@ -99,7 +99,7 @@ def pack(name):
 
 parts = set().union(*context.values(), *(m[0] for m in models.values()))
 data = {"models": models, "context": context, "parts": {k: pack(k) for k in sorted(parts)}}
-(SITE / "models.js").write_text(
+Path(__file__).with_name("models.js").write_text(
     "// Z-Anatomy and BodyParts3D meshes. Attribution and license in media/MODELS.txt\n"
     + "window.anatomy3D = " + json.dumps(data, ensure_ascii=False, indent=1) + ";\n"
 )
