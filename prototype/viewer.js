@@ -96,7 +96,7 @@
       remember();
     }
     const reset=(rotation=true)=>{
-      if(rotation)turn=0;
+      if(rotation)turn=images[index].quarterTurns || 0;
       zoom=1; x=y=0; draw();
     };
     function zoomAt(next, px=0, py=0, instant=false) {
@@ -157,7 +157,7 @@
       const item=images[index];
       picked=-1;
       pins=practice ? [] : item.pins || [];
-      turn=0; x=y=0; zoom=1;
+      turn=item.quarterTurns || 0; x=y=0; zoom=1;
       if(state){
         if(Number.isInteger(state.picked) && pins[state.picked])picked=state.picked;
         shown=state.shown!==false;
@@ -262,6 +262,7 @@
         thumb.setAttribute('aria-label','Image '+thumb.title);
         const pic=document.createElement('img');
         pic.alt='';pic.src=item.src;pic.loading='lazy';
+        if(item.quarterTurns)pic.style.transform='rotate('+(90*item.quarterTurns)+'deg) scale(1.5)';
         thumb.append(pic);
         thumb.onclick=()=>select(i);
         strip.append(thumb);
