@@ -290,3 +290,69 @@ textarea:focus {
     white-space: nowrap;
   }
 }
+
+/* Let the image use the chapter rail's space during a study session. */
+.studying aside { display: none; }
+.studying #menu { display: flex; }
+.studying .layout { display: block; max-width: 2080px; }
+.studying main { padding-top: 10px; padding-inline: clamp(12px, 2vw, 36px); }
+.studying .screenTitle { padding: 4px 0 14px; gap: 10px; }
+.studying .screenTitle h1 { font-size: clamp(22px, 2vw, 34px); margin-top: 3px; }
+.studying .backline { min-height: 36px; }
+.studying .backline .icon { min-width: 36px; }
+.study-notes .toggle { min-height: 34px; }
+.recall-prompt {
+  margin-top: 14px;
+  padding: 12px 14px;
+  background: #0e1418;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.recall-prompt summary { cursor: pointer; font-weight: 600; }
+.recall-prompt summary::marker { color: var(--accent); }
+.recall-prompt summary::after {
+  content: 'Reveal answer';
+  display: block;
+  margin-top: 6px;
+  color: var(--accent);
+  font-size: 12px;
+}
+.recall-prompt[open] summary::after { content: 'Hide answer'; }
+.recall-prompt ul { margin-bottom: 0; }
+@media (min-width: 981px) {
+  .study { grid-template-columns: minmax(0, 1.95fr) minmax(340px, 1fr); gap: 16px; }
+  .study-notes { padding: clamp(16px, 1.6vw, 26px); }
+  .studying .sticky { top: calc(var(--top) + 6px); }
+}
+@media (max-width: 755px) {
+  .studying main { padding-top: 4px; }
+  .studying .screenTitle .kicker { display: none; }
+  .studying .screenTitle { padding-bottom: 10px; gap: 8px; }
+  .studying .screenTitle .btn { min-height: 36px; padding-inline: 10px; }
+  .study .sticky, #test, #pages { margin-inline: -8px; }
+}
+@media (min-width: 881px) and (max-width: 1050px) {
+  .studying .logo { width: auto; padding-inline: 12px; }
+  .studying .bar { justify-content: space-between; }
+  .studying nav, .studying .utility { margin: 0; }
+}
+
+/* Keep native page scrolling and a slim, contrasting thumb. */
+html, aside, dialog, textarea, .av-credit {
+  scrollbar-width: thin;
+  scrollbar-color: #50626a transparent;
+}
+@supports not (scrollbar-width: thin) {
+  ::-webkit-scrollbar { width: 7px; height: 7px; }
+  ::-webkit-scrollbar-thumb { background: #50626a; border-radius: 9px; }
+}
+/* Fit the full scan even when its original page is sideways. */
+.tile .photo.art { container-type: size; background: #10161b; }
+.tile .photo.art img { background: transparent; }
+.tile .photo.art img.turned {
+  width: 100cqh;
+  height: 100cqw;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+}

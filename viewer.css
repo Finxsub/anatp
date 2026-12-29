@@ -520,22 +520,6 @@ body:has(.av-dialog[open]) {
     justify-content: space-between;
   }
 }
-@media (max-height: 500px) {
-  .av-dialog .av {
-    /* Landscape phones need room for the enlarged image above the strip. */
-    min-height: 100%;
-    height: auto;
-  }
-  .av-dialog .av-stage {
-    min-height: 70dvh;
-  }
-  .av-dialog .av-tools {
-    position: sticky;
-    top: 0;
-    background: #10151a;
-    z-index: 2;
-  }
-}
 .av-strip button[data-kind] {
   position: relative;
 }
@@ -549,4 +533,138 @@ body:has(.av-dialog[open]) {
   background: #0b141def;
   color: #fff;
   font: 600 10px/1.5 Inter, sans-serif;
+}
+
+/* The toolbar shares a row with the source tabs when space permits. */
+.av-head { flex: none; }
+@container inspector (min-width: 650px) {
+  .av-head { display: flex; align-items: center; padding-inline: 8px; }
+  .av-head .av-sources { padding: 0; gap: 2px; }
+  .av-head .av-tools { flex: 1; padding: 6px 0 6px 12px; }
+  .av-head .av-zoom { margin-left: auto; margin-right: 6px; }
+}
+.av-stage { background: #080d11; height: clamp(285px, 98cqw, 65dvh); }
+.av-practice .av-stage { height: clamp(250px, 95cqw, 62dvh); }
+#pages .av-stage { height: 72dvh; }
+.av-nav .av-strip {
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+  padding-block: 7px;
+}
+.av-strip::-webkit-scrollbar { display: none; }
+.av .av-strip button { width: 68px; height: 47px; opacity: .8; }
+.av-strip img { object-fit: contain; }
+.av .av-strip button[aria-pressed=true] { box-shadow: 0 0 0 2px #69ebc325; }
+.av .av-nav > button { min-width: 40px; min-height: 40px; }
+.av .av-overlay { padding-block: 6px; }
+.av .av-overlay input[type=range] {
+  appearance: none;
+  border-radius: 8px;
+  height: 32px;
+  width: clamp(72px, 28cqw, 190px);
+  background: linear-gradient(to right, var(--mint) var(--fill), #39454d var(--fill)) center / 100% 5px no-repeat;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+.av-overlay input::-webkit-slider-thumb {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  background: #111b20;
+  border: 4px solid var(--mint);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #10151a;
+}
+.av-overlay input::-moz-range-thumb {
+  background: #111b20;
+  width: 10px;
+  height: 10px;
+  border: 4px solid var(--mint);
+  border-radius: 50%;
+}
+.av-overlay input:disabled { opacity: .4; }
+.av-overlay input:focus-visible { outline: 2px solid var(--mint); }
+.av .av-float, .av .av-tools [data-av=hide] { display: none; }
+.av-dialog .av .av-tools [data-av=hide] {
+  display: flex;
+  width: auto;
+  padding-inline: 9px;
+  background: #213039;
+  color: #dbe5e9;
+}
+.av-dialog .av-focus > :not(.av-stage, .av-float, .av-legend.av-selected) { display: none; }
+.av-dialog .av-focus .av-stage { height: 100%; min-height: 0; }
+.av-dialog .av-focus .av-float {
+  display: flex;
+  position: absolute;
+  align-items: center;
+  top: 9px;
+  right: 9px;
+  gap: 3px;
+  padding: 3px;
+  background: #0c141aea;
+  border: 1px solid #ffffff29;
+  border-radius: 12px;
+  color: #e1e9ed;
+  box-shadow: 0 2px 12px #0003;
+}
+.av-counter { padding-inline: 8px; font-variant-numeric: tabular-nums; }
+.av-float button { min-width: 38px; min-height: 38px; border-radius: 8px; }
+.av-float button:hover { background: #35434a; }
+.av .av-float [data-av=restore] { padding-inline: 9px; color: var(--mint); background: #193830; }
+.av-focus .av-legend.av-selected {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(95%, 460px);
+  background: #10191ff0;
+  border-radius: 14px;
+}
+@container inspector (max-width: 420px) {
+  .av-dialog .av .av-tools [data-av=hide] { width: 100%; }
+  .av-dialog .av .av-tools [data-av=expand] { order: -1; }
+  .av-dialog .av .av-zoom { order: -2; }
+  .av .av-float { gap: 0; right: 4px; }
+  .av-counter { padding-inline: 4px; font-size: 11px; }
+  .av-float button { min-width: 34px; }
+}
+.av-strip img.turned {
+  width: 43px;
+  height: 64px;
+  flex: none;
+}
+
+/* In phone landscape, keep the photo beside the controls at full height. */
+@media (max-height: 500px) and (min-width: 540px) {
+  .av-dialog .av:not(.av-focus) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 310px;
+    grid-template-rows: repeat(5, max-content);
+    align-content: start;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #50626a transparent;
+  }
+  .av-dialog .av:not(.av-focus) > * { grid-column: 2; min-width: 0; }
+  .av-dialog .av:not(.av-focus) > .av-stage {
+    grid-column: 1;
+    grid-row: 1 / 6;
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+  }
+  .av-dialog .av-head { display: block; padding: 0; }
+  .av-dialog .av-head .av-sources { padding: 4px; }
+  .av-dialog .av-head .av-tools { padding: 4px; gap: 3px; }
+  .av-dialog .av-head .av-tools button { width: 31px; height: 34px; }
+  .av-dialog .av-head .av-zoom { margin: 0 auto 0 0; }
+  .av-dialog .av .av-tools [data-av=hide] { width: 115px; order: 1; }
+  .av-dialog .av-head .av-tools [data-av=expand] { order: 2; }
+  .av-dialog .av .av-overlay { padding: 3px 6px; gap: 7px; }
+  .av-dialog .av .av-overlay label { gap: 5px; }
+  .av-dialog .av .av-overlay input[type=range] { width: 86px; }
+  .av-dialog .av .av-legend { padding: 1px 6px; }
+  .av-dialog .av-credit { padding: 5px 8px; }
+  .av-dialog .av-nav .av-strip { padding-block: 4px; }
 }

@@ -44,10 +44,12 @@
     el.setAttribute('role', 'group');
     el.setAttribute('aria-label', 'Image viewer');
     el.innerHTML = `
+      <div class="av-head">
       <div class="av-sources" role="group" aria-label="Image sources" hidden></div>
       <div class="av-tools">
         <div class="av-zoom">${tool('minus', 'Zoom out (−)')}<button type="button" data-av="reset" title="Reset zoom" aria-label="Reset zoom to 100%">100%</button>${tool('plus', 'Zoom in (+)')}</div>
-        ${tool('fit', 'Fit and reset (0)')}${tool('width', 'Fit to width (W)')}${tool('rotate', 'Rotate right (R)')}${tool('expand', 'Expand image (F)')}
+        ${tool('fit', 'Fit and reset (0)')}${tool('width', 'Fit to width (W)')}${tool('rotate', 'Rotate right (R)')}<button type="button" data-av="hide">Hide controls</button>${tool('expand', 'Expand image (F)')}
+      </div>
       </div>
       <div class="av-stage" tabindex="0" role="group" aria-label="Image. Double tap or press plus to zoom. W fits the width. Drag or use arrow keys to pan when zoomed. Swipe or use left and right at original size to change views. Press 0 to reset.">
         <div class="av-plane"></div>
@@ -66,6 +68,13 @@
         <button type="button" data-av="prev" aria-label="Previous image">${svg('back')}</button>
         <div class="av-strip"></div>
         <button type="button" data-av="next" aria-label="Next image">${svg('forward')}</button>
+      </div>
+      <div class="av-float">
+        <span class="av-counter"></span>
+        <button type="button" aria-label="Previous image" data-av="before">${svg('back')}</button>
+        <button type="button" aria-label="Next image" data-av="after">${svg('forward')}</button>
+        <button type="button" data-av="restore">Controls</button>
+        <button type="button" aria-label="Exit expanded view (Esc)" data-av="exit">${svg('close')}</button>
       </div>
       ${practice ? '' : '<div class="av-credit" aria-live="polite" aria-atomic="true" hidden></div>'}`;
     host.replaceChildren(el);
@@ -95,6 +104,14 @@
       };
       sources.append(button);
     }
+    // A horizontal filmstrip should also work with an ordinary mouse wheel.
+    strip.addEventListener('wheel', (event) => {
+      if (event.ctrlKey || event.metaKey || event.deltaX || !event.deltaY) return;
+      const end = strip.scrollWidth - strip.clientWidth;
+      if (event.deltaY > 0 ? strip.scrollLeft >= end - 1 : strip.scrollLeft <= 1) return;
+      event.preventDefault();
+      strip.scrollBy({ left: Math.sign(event.deltaY) * 140 });
+    }, { passive: false });
     const touches = new Map();
     let index = 0,
       zoom = 1,
@@ -193,6 +210,8 @@
       plane.classList.toggle('av-transparent', value === 0);
       plane.querySelectorAll('.av-pin').forEach((pin) => (pin.hidden = value === 0));
       slider.value = String(value);
+      slider.style.setProperty('--fill', value + '%');
+      slider.setAttribute('aria-valuetext', value + '%');
       get('output').textContent = value + '%';
       plane.style.setProperty('--av-opacity', value / 100);
     }
@@ -204,6 +223,7 @@
       });
       const detail = legend.querySelector('div');
       detail.textContent = '';
+      legend.classList.toggle('av-selected', i >= 0);
       if (i < 0) detail.textContent = 'Select a numbered circle';
       else {
         const num = document.createElement('b');
@@ -248,7 +268,8 @@
       for (const button of sources.children) {
         button.setAttribute('aria-pressed', button.textContent === group);
       }
-      get('.av-nav').hidden = indices.length < 2;
+      get('.av-nav').hidden = control('before').hidden = control('after').hidden = indices.length < 2;
+      get('.av-counter').textContent = [group, (indices.indexOf(index) + 1) + '/' + indices.length].filter(Boolean).join(' · ');
       picked = -1;
       pins = practice ? [] : item.pins || [];
       turn = item.quarterTurns || 0;
@@ -330,8 +351,13 @@
           thumb.hidden = (images[k].group || '') !== group;
           thumb.setAttribute('aria-pressed', index === k);
         });
-        const current = strip.children[index];
-        strip.scrollLeft = current.offsetLeft - strip.clientWidth / 2 + current.offsetWidth / 2;
+        centerThumbnail();
+      }
+    }
+    function centerThumbnail() {
+      const current = strip.children[index];
+      if (current && strip.clientWidth) {
+        strip.scrollLeft = current.offsetLeft - (strip.clientWidth - current.offsetWidth) / 2;
       }
     }
     function fullscreen() {
@@ -342,11 +368,15 @@
       popup = document.createElement('dialog');
       popup.className = 'av-dialog';
       popup.setAttribute('aria-label', 'Expanded image');
+      host.style.minHeight = host.offsetHeight + 'px';
       host.append(popup);
       popup.append(el);
       popup.onclose = () => {
         if (!popup) return;
+        el.classList.remove('av-focus');
         host.append(el);
+        host.style.minHeight = '';
+        centerThumbnail();
         popup.remove();
         popup = null;
         expand.innerHTML = svg('expand');
@@ -358,8 +388,9 @@
       expand.innerHTML = svg('close');
       expand.title = 'Exit expanded view (Esc)';
       expand.setAttribute('aria-label', expand.title);
+      el.classList.add('av-focus');
       popup.showModal();
-      expand.focus({ preventScroll: true });
+      stage.focus({ preventScroll: true });
       draw(true);
     }
     function move(by) {
@@ -367,6 +398,18 @@
       if (list.length > 1) select(list[(list.indexOf(index) + list.length + by) % list.length]);
     }
     const actions = {
+      before: () => move(-1),
+      after: () => move(1),
+      exit: fullscreen,
+      hide: () => {
+        el.classList.add('av-focus');
+        stage.focus({ preventScroll: true });
+      },
+      restore: () => {
+        el.classList.remove('av-focus');
+        centerThumbnail();
+        expand.focus({ preventScroll: true });
+      },
       prev: () => move(-1),
       next: () => move(1),
       plus: () => zoomAt(zoom * 1.35),
@@ -419,7 +462,10 @@
         pic.alt = '';
         pic.src = item.src;
         pic.loading = 'lazy';
-        if (item.quarterTurns) pic.style.transform = 'rotate(' + 90 * item.quarterTurns + 'deg) scale(1.5)';
+        if (item.quarterTurns) {
+          pic.style.transform = 'rotate(' + 90 * item.quarterTurns + 'deg)';
+          if (item.quarterTurns % 2) pic.className = 'turned';
+        }
         thumb.append(pic);
         thumb.onclick = () => select(i);
         strip.append(thumb);
@@ -502,7 +548,10 @@
       const cmd = { '+': 'plus', '=': 'plus', '-': 'minus', 0: 'fit', r: 'rotate', w: 'width', f: 'expand', m: 'pins' }[
         key
       ];
-      if (cmd && control(cmd) && (cmd !== 'pins' || pins.length)) actions[cmd]();
+      if (popup && key === 'h') {
+        if (el.classList.contains('av-focus')) actions.restore();
+        else actions.hide();
+      } else if (cmd && control(cmd) && (cmd !== 'pins' || pins.length)) actions[cmd]();
       else if (zoom > 1 && ['arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(key)) {
         const step = e.shiftKey ? 160 : 46;
         if (key === 'arrowup') y += step;
@@ -524,9 +573,11 @@
     observer.observe(stage);
     const api = {
       select,
+      expand: fullscreen,
       destroy() {
         observer.disconnect();
         cancelAnimationFrame(frame);
+        if (popup) host.style.minHeight = '';
         popup?.remove();
         popup = null;
         el.remove();
