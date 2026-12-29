@@ -30,3 +30,6 @@ After go, map the remaining practical tasks to source pages. Include bone identi
 ## Stage 4 · Syllabus and viewer checkpoint
 152 topic previews across all 9 exam chapters. Follow-ups are inferred from topic content. Markers, opacity, zoom, rotation, fullscreen and private college image fields are supported. Chapter data and viewer are ready for integration. Full app verification is pending. No raw PDF pages included in the public repository.
 Stage 5 · Added the sourced OpenStax study image collection and automatic viewer orientation support. Terms and links in prototype/refs/CREDITS.md. Never use these supplemental images as college test inputs.
+
+## Stage 6 · Interactive preview
+Use prototype/index.html. The original standalone HTML and PDF were first-round snapshots. New entry uses app.js and app.css, topic data modules, viewer.js and config.js. Browser storage holds bookmarks, selected topic, practice responses, self-ratings, notes and viva position. The public edition has eight sample college fields, recall stations and supplemental study images. The personal edition renders from the supplied PDFs. 152 topics, 365 related viva prompts. Browser validation in progress.
