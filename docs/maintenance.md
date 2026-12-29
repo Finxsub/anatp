@@ -8,7 +8,7 @@ From the repository root, start a local server and open http://127.0.0.1:3000/.
 python3 -m http.server 3000 --bind 127.0.0.1 --directory site
 ```
 
-GitHub Pages serves the root of `gh-pages`. Release v1.0.0 points to the same site-only commit so the GitHub ZIP opens directly after extraction. For future releases, publish the tested `site/` tree to that branch, tag its commit and update the download link in the README. Changes to `main` alone do not update the live site.
+GitHub Pages serves the root of `gh-pages`. The README links to the current site-only branch ZIP. Release v1.0.0 is historical. Publish the tested `site/` tree to that branch after checking for remote changes. Changes to `main` alone do not update the live site.
 
 ## Check a change
 

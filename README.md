@@ -2,7 +2,7 @@
 
 Study practical anatomy across **9 chapters and 152 topics**. Compare specimens, practise a 19-station OSPE, and work through 365 viva questions with follow-ups.
 
-**[Open the atlas](https://finxsub.github.io/anatp/)** · [Download for offline use](https://github.com/Finxsub/anatp/archive/refs/tags/v1.0.0.zip) · [Release notes](https://github.com/Finxsub/anatp/releases/tag/v1.0.0)
+**[Open the atlas](https://finxsub.github.io/anatp/)** · [Download for offline use](https://github.com/Finxsub/anatp/archive/refs/heads/gh-pages.zip) · [v1.0.0 release notes](https://github.com/Finxsub/anatp/releases/tag/v1.0.0)
 
 ![Histology chapter showing slide groups and the exam breakdown](docs/Atlas.png)
 
