@@ -356,3 +356,60 @@ html, aside, dialog, textarea, .av-credit {
   left: 50%;
   translate: -50% -50%;
 }
+
+/* Keep the image and study text in independent panes. The title may wrap,
+   so let flexbox measure it before assigning the remaining viewport height. */
+.station.exam { margin: 0; padding: 0; }
+@media (min-width: 981px) and (min-height: 540px) {
+  .studying main:has(> :is(.study, .station, .twins, #pages)) {
+    display: flex;
+    flex-direction: column;
+    height: calc(100dvh - var(--top) - 1px);
+    padding-bottom: 14px;
+  }
+  .studying main > :is(.screenTitle, .backline, .document-tools) { flex: none; }
+  .studying main > :is(.study, .station, .twins, #pages) {
+    flex: 1 1 0;
+    min-height: 0;
+    align-items: stretch;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .studying .sticky {
+    position: static;
+    min-height: 0;
+  }
+  .study > .box, .station > .box, .twins .box, .station .sticky:has(#test:empty) {
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #50626a transparent;
+    scroll-padding: 14px;
+  }
+  .station .sticky {
+    display: flex;
+    flex-direction: column;
+  }
+  .station .sticky > :not(#test) { flex: none; }
+  #test:not(:empty) { flex: 1; min-height: 0; }
+  .twins > div {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) clamp(120px, 23dvh, 290px);
+    gap: 10px;
+    min-height: 0;
+  }
+  .twins > div > div { min-height: 0; }
+  .twins .box { padding: 14px 18px; }
+  .studying main :is(.sticky, #pages, #test, #view0, #view1) > .av {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    margin: 0;
+  }
+  .studying main .av:not(.av-dialog .av) > :not(.av-stage) { flex: none; }
+  .studying main .av:not(.av-dialog .av) > .av-stage {
+    height: auto;
+    min-height: 0;
+    flex: 1;
+  }
+}

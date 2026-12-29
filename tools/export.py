@@ -42,8 +42,11 @@ window.getMedia=path=>{
  if(!embedded.has(path)){
    const node=document.getElementById('file:'+path);
    if(!node)return path;
-   const bytes=Uint8Array.from(atob(node.textContent),c=>c.charCodeAt(0));
-   const url=URL.createObjectURL(new Blob([bytes],{type:path.endsWith('.webp')?'image/webp':'image/jpeg'}));
+   const bytes=Uint8Array.fromBase64
+     ? Uint8Array.fromBase64(node.textContent)
+     : Uint8Array.from(atob(node.textContent),c=>c.charCodeAt(0));
+   const type={webp:'image/webp',jpg:'image/jpeg',pdf:'application/pdf',csv:'text/csv'}[path.split('.').pop()];
+   const url=URL.createObjectURL(new Blob([bytes],{type}));
    embedded.set(path,url);
    node.remove();
  }

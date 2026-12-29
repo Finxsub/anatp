@@ -1,15 +1,9 @@
 /* Shared atlas, comparison and practice image inspector. No page-level handlers. */
 (() => {
   const paths = {
-    plus: 'M5 12h14M12 5v14',
-    minus: 'M5 12h14',
-    fit: 'M9 3H4a1 1 0 0 0-1 1v5m12-6h5a1 1 0 0 1 1 1v5M3 15v5a1 1 0 0 0 1 1h5m12-6v5a1 1 0 0 1-1 1h-5M7 8h10v8H7z',
-    width: 'M2 4v16M22 4v16M5 12h14m-4-4 4 4-4 4M9 8l-4 4 4 4',
     rotate: 'M20 10a8 8 0 1 0 0 5M20 4v6h-6',
     expand: 'M14 3h7v7m0-7-7 7M10 21H3v-7m0 7 7-7',
     close: 'M6 6l12 12M18 6 6 18',
-    eye: 'M2 12Q12 -3 22 12Q12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
-    off: 'M3 3l18 18M9 5q7-2 13 7l-3 4M5 8l-3 4q6 9 13 7',
     back: 'M15 6l-6 6 6 6',
     forward: 'M9 6l6 6-6 6',
     link: 'M14 4h6v6m0-6-9 9M9 5H4v15h15v-5',
@@ -19,13 +13,7 @@
   const tool = (id, label) =>
     `<button type="button" data-av="${id}" title="${label}" aria-label="${label}">${svg(id)}</button>`;
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
-  const prefKey = 'anatomy.markerOpacity';
   const mounts = new WeakMap();
-  // Bounded gallery identifiers even in the single-file export with data URIs.
-  function imageKey({ src = '', caption = '' }) {
-    const mid = Math.floor(src.length / 2);
-    return [caption.slice(0, 64), src.length, src.slice(mid, mid + 48), src.slice(-48)];
-  }
   window.mountViewer = function (host, images, { practice = false } = {}) {
     mounts.get(host)?.destroy();
     if (!images?.length) {
@@ -47,23 +35,19 @@
       <div class="av-head">
       <div class="av-sources" role="group" aria-label="Image sources" hidden></div>
       <div class="av-tools">
-        <div class="av-zoom">${tool('minus', 'Zoom out (−)')}<button type="button" data-av="reset" title="Reset zoom" aria-label="Reset zoom to 100%">100%</button>${tool('plus', 'Zoom in (+)')}</div>
-        ${tool('fit', 'Fit and reset (0)')}${tool('width', 'Fit to width (W)')}${tool('rotate', 'Rotate right (R)')}<button type="button" data-av="hide">Hide controls</button>${tool('expand', 'Expand image (F)')}
+        <select class="av-zoom" aria-label="Image zoom" title="Image zoom">
+          <option value="reset">Fit</option>
+          <option value="width">Fit width</option>
+          ${[125, 150, 200, 300, 400, 600, 800].map(n => `<option value="${n}">${n}%</option>`).join('')}
+          <option value="custom" hidden></option>
+        </select>
+        ${tool('rotate', 'Rotate right (R)')}<button type="button" data-av="hide">Hide controls</button>${tool('expand', 'Expand image (F)')}
       </div>
       </div>
       <div class="av-stage" tabindex="0" role="group" aria-label="Image. Double tap or press plus to zoom. W fits the width. Drag or use arrow keys to pan when zoomed. Swipe or use left and right at original size to change views. Press 0 to reset.">
         <div class="av-plane"></div>
         <span class="av-message" role="status"></span>
       </div>
-      ${
-        practice
-          ? ''
-          : `<div class="av-overlay" hidden>
-        <button type="button" data-av="pins" title="Toggle markers (M)"></button>
-        <label>Opacity<input type="range" min="0" max="100" step="1" aria-label="Marker opacity"><output></output></label>
-      </div>
-      <div class="av-legend" hidden>${tool('back', 'Previous marker')}<div aria-live="polite"></div>${tool('forward', 'Next marker')}</div>`
-      }
       <div class="av-nav" hidden>
         <button type="button" data-av="prev" aria-label="Previous image">${svg('back')}</button>
         <div class="av-strip"></div>
@@ -85,14 +69,18 @@
       message = get('.av-message');
     const strip = get('.av-strip'),
       credit = get('.av-credit'),
-      legend = get('.av-legend');
-    const slider = get('input'),
       expand = control('expand');
     const sources = get('.av-sources');
+    const zoomMenu = get('.av-zoom');
     const lastImage = new Map();
     for (const [name, indices] of groups) {
       if (!name) continue;
       sources.hidden = false;
+      if (groups.size === 1) {
+        sources.textContent = name;
+        sources.classList.add('av-single');
+        break;
+      }
       const button = document.createElement('button');
       button.type = 'button';
       button.textContent = name;
@@ -104,23 +92,12 @@
       };
       sources.append(button);
     }
-    // A horizontal filmstrip should also work with an ordinary mouse wheel.
-    strip.addEventListener('wheel', (event) => {
-      if (event.ctrlKey || event.metaKey || event.deltaX || !event.deltaY) return;
-      const end = strip.scrollWidth - strip.clientWidth;
-      if (event.deltaY > 0 ? strip.scrollLeft >= end - 1 : strip.scrollLeft <= 1) return;
-      event.preventDefault();
-      strip.scrollBy({ left: Math.sign(event.deltaY) * 140 });
-    }, { passive: false });
     const touches = new Map();
     let index = 0,
       zoom = 1,
       x = 0,
       y = 0,
-      turn = 0,
-      pins = [],
-      picked = -1,
-      shown = true;
+      turn = 0;
     let w = 0,
       h = 0,
       image,
@@ -128,38 +105,7 @@
       start,
       tap,
       gesture,
-      frame,
-      opacity = 85;
-    try {
-      opacity = clamp(Number(localStorage.getItem(prefKey) ?? opacity), 0, 100);
-    } catch {}
-    const storageKey = practice
-      ? null
-      : 'anatomy.gallery.' + JSON.stringify([images.length, imageKey(images[0]), imageKey(images.at(-1))]);
-    function recall() {
-      if (!storageKey) return;
-      try {
-        const state = JSON.parse(sessionStorage.getItem(storageKey));
-        if (Number.isInteger(state?.index) && images[state.index]) return state;
-      } catch {}
-    }
-    function remember() {
-      if (!storageKey || touches.size) return;
-      try {
-        sessionStorage.setItem(
-          storageKey,
-          JSON.stringify({
-            index,
-            zoom,
-            turn,
-            picked,
-            shown,
-            x: x / (stage.clientWidth || 1),
-            y: y / (stage.clientHeight || 1),
-          }),
-        );
-      } catch {}
-    }
+      frame;
     function draw(instant = false) {
       if (!image?.naturalWidth || !stage.clientWidth) return;
       const bw = stage.clientWidth,
@@ -185,15 +131,16 @@
         transform: `translate(-50%,-50%) translate(${x}px,${y}px) rotate(${turn * 90}deg) scale(${zoom})`,
       });
       plane.style.setProperty('--av-inverse', `rotate(${-turn * 90}deg) scale(${1 / zoom})`);
-      const percent = Math.round(zoom * 100) + '%';
-      control('reset').textContent = percent;
-      control('reset').setAttribute('aria-label', 'Reset zoom, currently ' + percent);
-      control('minus').disabled = zoom <= 1;
-      control('plus').disabled = zoom >= 8;
-      remember();
+      const percent = String(Math.round(zoom * 100));
+      const fitted = zoom === 1 && turn === (images[index].quarterTurns || 0);
+      zoomMenu.value = fitted ? 'reset' : percent;
+      if (!zoomMenu.value) {
+        zoomMenu.lastElementChild.textContent = percent + '%';
+        zoomMenu.value = 'custom';
+      }
     }
-    const reset = (rotation = true) => {
-      if (rotation) turn = images[index].quarterTurns || 0;
+    const reset = () => {
+      turn = images[index].quarterTurns || 0;
       zoom = 1;
       x = y = 0;
       draw();
@@ -205,59 +152,7 @@
       zoom = next;
       draw(instant);
     }
-    function setOpacity(value) {
-      opacity = value;
-      plane.classList.toggle('av-transparent', value === 0);
-      plane.querySelectorAll('.av-pin').forEach((pin) => (pin.hidden = value === 0));
-      slider.value = String(value);
-      slider.style.setProperty('--fill', value + '%');
-      slider.setAttribute('aria-valuetext', value + '%');
-      get('output').textContent = value + '%';
-      plane.style.setProperty('--av-opacity', value / 100);
-    }
-    function mark(i) {
-      picked = i;
-      remember();
-      [...plane.querySelectorAll('.av-pin')].forEach((pin, n) => {
-        pin.setAttribute('aria-pressed', n === picked);
-      });
-      const detail = legend.querySelector('div');
-      detail.textContent = '';
-      legend.classList.toggle('av-selected', i >= 0);
-      if (i < 0) detail.textContent = 'Select a numbered circle';
-      else {
-        const num = document.createElement('b');
-        num.textContent = i + 1;
-        detail.append(num, document.createTextNode(pins[i][2]));
-      }
-    }
-    function displayPins() {
-      if (practice) return;
-      const enabled = !!pins.length;
-      get('.av-overlay').hidden = !enabled;
-      const visible = shown && enabled;
-      legend.hidden = !visible;
-      control('pins').setAttribute('aria-pressed', shown);
-      control('pins').innerHTML = svg(shown ? 'eye' : 'off') + 'Markers';
-      slider.disabled = !shown;
-      plane.classList.toggle('av-no-pins', !visible);
-      control('back').hidden = control('forward').hidden = pins.length < 2;
-      mark(picked);
-    }
-    function changePin(dir) {
-      if (!pins.length) return;
-      const i = picked < 0 ? (dir > 0 ? 0 : pins.length - 1) : (picked + dir + pins.length) % pins.length;
-      mark(i);
-      if (zoom > 1) {
-        const a = (turn * Math.PI) / 2,
-          u = (pins[i][0] / 100 - 0.5) * w * zoom,
-          v = (pins[i][1] / 100 - 0.5) * h * zoom;
-        x = v * Math.sin(a) - u * Math.cos(a);
-        y = -u * Math.sin(a) - v * Math.cos(a);
-        draw();
-      }
-    }
-    function select(n, state = null) {
+    function select(n) {
       w = h = 0;
       tap = null;
       index = (n + images.length) % images.length;
@@ -270,19 +165,9 @@
       }
       get('.av-nav').hidden = control('before').hidden = control('after').hidden = indices.length < 2;
       get('.av-counter').textContent = [group, (indices.indexOf(index) + 1) + '/' + indices.length].filter(Boolean).join(' · ');
-      picked = -1;
-      pins = practice ? [] : item.pins || [];
       turn = item.quarterTurns || 0;
       x = y = 0;
       zoom = 1;
-      if (state) {
-        if (Number.isInteger(state.picked) && pins[state.picked]) picked = state.picked;
-        shown = state.shown !== false;
-        zoom = clamp(+state.zoom || 1, 1, 8);
-        x = (+state.x || 0) * stage.clientWidth;
-        y = (+state.y || 0) * stage.clientHeight;
-        turn = Math.trunc(+state.turn || 0) % 4;
-      }
       plane.replaceChildren();
       plane.hidden = true;
       message.textContent = 'Loading…';
@@ -300,7 +185,7 @@
       };
       plane.append(image);
       image.src = item.src;
-      if (item.target) {
+      if (practice && item.target) {
         const [a, b] = item.target;
         const target = document.createElement('span');
         target.className = 'av-target';
@@ -308,21 +193,6 @@
         target.style.top = b + '%';
         plane.append(target);
       }
-      pins.forEach(([a, b, label], i) => {
-        const pin = document.createElement('button');
-        pin.className = 'av-pin';
-        pin.hidden = opacity === 0;
-        pin.type = 'button';
-        pin.setAttribute('aria-label', 'Marker ' + (i + 1) + ': ' + label);
-        pin.style.left = a + '%';
-        pin.style.top = b + '%';
-        const number = document.createElement('b');
-        number.textContent = i + 1;
-        pin.append(number);
-        pin.onclick = () => mark(i === picked ? -1 : i);
-        plane.append(pin);
-      });
-      displayPins();
       if (credit) {
         credit.replaceChildren();
         const caption = document.createElement('span');
@@ -428,28 +298,18 @@
         y = Math.max(0, ((turn % 2 ? w : h) * zoom - stage.clientHeight) / 2);
         draw();
       },
-      fit: () => reset(),
-      reset: () => reset(false),
+      reset,
       expand: fullscreen,
-      pins: () => {
-        shown = !shown;
-        displayPins();
-      },
-      back: () => changePin(-1),
-      forward: () => changePin(1),
+    };
+    zoomMenu.onchange = () => {
+      const value = zoomMenu.value;
+      if (value === 'reset' || value === 'width') actions[value]();
+      else if (value !== 'custom') zoomAt(Number(value) / 100);
+      stage.focus({ preventScroll: true });
     };
     Object.keys(actions).forEach((name) => {
       if (control(name)) control(name).onclick = actions[name];
     });
-    if (slider) {
-      setOpacity(opacity);
-      slider.oninput = () => {
-        setOpacity(+slider.value);
-        try {
-          localStorage.setItem(prefKey, slider.value);
-        } catch {}
-      };
-    }
     if (images.length > 1) {
       images.forEach((item, i) => {
         const thumb = document.createElement('button');
@@ -513,7 +373,7 @@
               dx = a - start[0],
               dy = b - start[1];
             if (Math.hypot(dx, dy) < 7) {
-              if (tap && Date.now() - tap[2] < 320 && Math.hypot(a - tap[0], b - tap[1]) < 30) {
+              if (tap && Date.now() - tap[2] < 380 && Math.hypot(a - tap[0], b - tap[1]) < 30) {
                 zoomAt(zoom === 1 ? 2.5 : 1, a, b);
                 tap = null;
               } else tap = [a, b, Date.now()];
@@ -526,32 +386,26 @@
               move(-Math.sign(dx));
           }
           start = null;
-          remember();
         };
     stage.addEventListener(
       'wheel',
       (e) => {
-        if (!popup && !e.ctrlKey && !e.metaKey && document.activeElement !== stage) return;
-        if (!popup && !e.ctrlKey && !e.metaKey && zoom === 1 && e.deltaY > 0) return;
+        if (!popup && !e.ctrlKey && !e.metaKey) return;
         e.preventDefault();
         zoomAt(zoom * Math.exp(-clamp(e.deltaY, -120, 120) * 0.003), ...local(e), true);
       },
       { passive: false },
     );
     el.addEventListener('keydown', (e) => {
-      if (e.ctrlKey || e.metaKey || e.altKey) return;
-      if (e.target === slider) {
-        e.stopPropagation();
-        return;
-      }
+      if (e.target === zoomMenu || e.ctrlKey || e.metaKey || e.altKey) return;
       const key = e.key.toLowerCase();
-      const cmd = { '+': 'plus', '=': 'plus', '-': 'minus', 0: 'fit', r: 'rotate', w: 'width', f: 'expand', m: 'pins' }[
+      const cmd = { '+': 'plus', '=': 'plus', '-': 'minus', 0: 'reset', r: 'rotate', w: 'width', f: 'expand' }[
         key
       ];
       if (popup && key === 'h') {
         if (el.classList.contains('av-focus')) actions.restore();
         else actions.hide();
-      } else if (cmd && control(cmd) && (cmd !== 'pins' || pins.length)) actions[cmd]();
+      } else if (cmd) actions[cmd]();
       else if (zoom > 1 && ['arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(key)) {
         const step = e.shiftKey ? 160 : 46;
         if (key === 'arrowup') y += step;
@@ -585,8 +439,7 @@
       },
     };
     mounts.set(host, api);
-    const prior = images[0].group ? null : recall();
-    select(prior?.index ?? 0, prior);
+    select(0);
     return api;
   };
 })();

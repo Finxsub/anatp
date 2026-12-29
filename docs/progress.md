@@ -1,3 +1,11 @@
+# Resume here — fixed study panes and simplified viewer
+
+Latest work is on main and atlas-2d. Start from main and read this section first. Preserve all topic data. The older progress notes below describe previous releases.
+
+- Desktop Atlas, practice, viva and comparison use separately scrolling answers. Standard wheel scrolling leaves the image alone. Study markers and opacity controls are gone. Zoom is a menu with Fit, Fit width and percentages. History, drafts and comparison state have fixes. The offline packs now include PDF and CSV downloads.
+- Recheck tools/check_layout.py on a short desktop. Compare at 1024×600 had a stage-height assertion failure. Check geometry before changing tests. Run python3 tools/smoke.py, python3 tools/check_pack.py and node tools/audit.cjs. Check the GitHub Pages build matches the latest site tree. Earlier live commit was dc51340.
+- Keep the official college and external groups separate. Source assets and 152 topics must stay intact.
+
 # Atlas image work
 
 ## Current state

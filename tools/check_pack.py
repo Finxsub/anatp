@@ -103,7 +103,7 @@ def check_charts(page):
             if doc == 0 and n == 8:
                 page.locator("#pages [data-av=rotate]").click()
                 check_angle(angle + 90)
-                page.locator("#pages [data-av=fit]").click()
+                page.locator("#pages .av-zoom").select_option("reset")
                 check_angle(angle)
 
 
@@ -153,9 +153,9 @@ def main():
             name: sha256((pack / name).read_bytes()).hexdigest() for name in FILES
         }
 
-        for folder in ("figures", "college-clean", "plates", "photos", "refs"):
+        for folder in ("figures", "college-clean", "plates", "photos", "refs", "sources"):
             for file in (TOOLS.parent / "site" / folder).iterdir():
-                if file.suffix in {".jpg", ".webp"}:
+                if file.suffix in {".jpg", ".webp", ".pdf", ".csv"}:
                     hashes[folder + "/" + file.name] = sha256(file.read_bytes()).hexdigest()
 
         def exercise(page):

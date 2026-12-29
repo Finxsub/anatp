@@ -1,0 +1,61 @@
+"""Check real wheel scrolling, controls and navigation in the responsive atlas."""
+from pathlib import Path
+import shutil
+
+from playwright.sync_api import expect, sync_playwright
+from smoke import serve
+
+
+def check_scroll(page, viewer, panel):
+    stage = page.locator(viewer + " .av-stage")
+    expect(stage.locator("img")).to_be_visible()
+    box = page.locator(panel)
+    rect = box.bounding_box()
+    assert box.evaluate("e => e.scrollHeight > e.clientHeight"), panel
+    before = stage.bounding_box()
+    assert before["height"] > 120 and before["y"] + before["height"] <= page.viewport_size["height"]
+    page.mouse.move(rect["x"] + 20, rect["y"] + 40)
+    page.mouse.wheel(0, 1600)
+    page.wait_for_function("s => document.querySelector(s).scrollTop > 0", arg=panel)
+    page.mouse.wheel(0, 1000)
+    page.wait_for_function("s => { const e=document.querySelector(s); return e.scrollTop + e.clientHeight >= e.scrollHeight - 1; }", arg=panel)
+    assert page.evaluate("window.scrollY") == 0, panel
+    assert stage.bounding_box() == before, viewer
+    assert page.locator(viewer + " .av-pin, " + viewer + " .av-overlay").count() == 0
+
+
+def check_layout(browser, url, width, height):
+    page = browser.new_page(viewport={"width": width, "height": height}, reduced_motion="reduce")
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.set_default_timeout(5000)
+    page.goto(url)
+    page.evaluate("inspect(topics.find(t => t.name.startsWith('Cord tracts')).id)")
+    check_scroll(page, "#primary", ".study-notes")
+    page.get_by_role("button", name="Compare", exact=True).last.click()
+    check_scroll(page, "#view0", "#view0 + .box")
+    left = page.locator("#view0")
+    left.get_by_role("button", name="External").click()
+    left.locator(".av-zoom").select_option("200")
+    page.get_by_label("Select topic").nth(1).select_option("0")
+    expect(left.locator(".av-zoom")).to_have_value("200")
+    expect(left.locator(".av-credit")).to_contain_text("External")
+    page.evaluate("start([topics[0]])")
+    check_scroll(page, "#test", "#model")
+    page.locator("#test .av-zoom").select_option("150")
+    page.get_by_role("button", name="Show model answer").click()
+    expect(page.locator("#test .av-zoom")).to_have_value("150")
+    page.evaluate("ask(topics.find(t => t.name.startsWith('Cord tracts')).id)")
+    page.evaluate("state.q=topics[state.viva].viva.length-1; state.answer=true; drawChain(false)")
+    check_scroll(page, "#oral", "#oral + .box")
+    assert not errors, errors
+    print("PASS independent scrolling", width, height)
+    page.close()
+
+
+if __name__ == "__main__":
+    with serve(Path(__file__).resolve().parents[1] / "site") as url, sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=shutil.which("chromium"))
+        for width, height in [(1024, 600), (1280, 720)]:
+            check_layout(browser, url, width, height)
+        browser.close()
