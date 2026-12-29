@@ -4,6 +4,7 @@
     plus: 'M5 12h14M12 5v14',
     minus: 'M5 12h14',
     fit: 'M9 3H4a1 1 0 0 0-1 1v5m12-6h5a1 1 0 0 1 1 1v5M3 15v5a1 1 0 0 0 1 1h5m12-6v5a1 1 0 0 1-1 1h-5M7 8h10v8H7z',
+    width: 'M2 4v16M22 4v16M5 12h14m-4-4 4 4-4 4M9 8l-4 4 4 4',
     rotate: 'M20 10a8 8 0 1 0 0 5M20 4v6h-6',
     expand: 'M14 3h7v7m0-7-7 7M10 21H3v-7m0 7 7-7',
     close: 'M6 6l12 12M18 6 6 18',
@@ -31,16 +32,24 @@
       host.textContent = 'No image available';
       return;
     }
+    // Only move within the selected source. A swipe never crosses into outside material.
+    const groups = new Map();
+    images.forEach((item, i) => {
+      const name = item.group || '';
+      if (!groups.has(name)) groups.set(name, []);
+      groups.get(name).push(i);
+    });
     const el = document.createElement('div');
     el.className = 'av' + (practice ? ' av-practice' : '');
     el.setAttribute('role', 'group');
     el.setAttribute('aria-label', 'Image viewer');
     el.innerHTML = `
+      <div class="av-sources" role="group" aria-label="Image sources" hidden></div>
       <div class="av-tools">
-        <div class="av-zoom">${tool('minus', 'Zoom out (−)')}<button type="button" data-av="reset" title="Reset zoom (0)">100%</button>${tool('plus', 'Zoom in (+)')}</div>
-        ${tool('fit', 'Fit and reset (0)')}${tool('rotate', 'Rotate right (R)')}${tool('expand', 'Expand image (F)')}
+        <div class="av-zoom">${tool('minus', 'Zoom out (−)')}<button type="button" data-av="reset" title="Reset zoom" aria-label="Reset zoom to 100%">100%</button>${tool('plus', 'Zoom in (+)')}</div>
+        ${tool('fit', 'Fit and reset (0)')}${tool('width', 'Fit to width (W)')}${tool('rotate', 'Rotate right (R)')}${tool('expand', 'Expand image (F)')}
       </div>
-      <div class="av-stage" tabindex="0" aria-label="Image. Double tap or press plus to zoom. Drag to pan. Left and right change views.">
+      <div class="av-stage" tabindex="0" role="group" aria-label="Image. Double tap or press plus to zoom. W fits the width. Drag or use arrow keys to pan when zoomed. Swipe or use left and right at original size to change views. Press 0 to reset.">
         <div class="av-plane"></div>
         <span class="av-message" role="status"></span>
       </div>
@@ -53,8 +62,12 @@
       </div>
       <div class="av-legend" hidden>${tool('back', 'Previous marker')}<div aria-live="polite"></div>${tool('forward', 'Next marker')}</div>`
       }
-      <div class="av-strip" hidden></div>
-      ${practice ? '' : '<div class="av-credit" hidden></div>'}`;
+      <div class="av-nav" hidden>
+        <button type="button" data-av="prev" aria-label="Previous image">${svg('back')}</button>
+        <div class="av-strip"></div>
+        <button type="button" data-av="next" aria-label="Next image">${svg('forward')}</button>
+      </div>
+      ${practice ? '' : '<div class="av-credit" aria-live="polite" aria-atomic="true" hidden></div>'}`;
     host.replaceChildren(el);
     const get = (selector) => el.querySelector(selector);
     const control = (name) => get('[data-av="' + name + '"]');
@@ -66,6 +79,22 @@
       legend = get('.av-legend');
     const slider = get('input'),
       expand = control('expand');
+    const sources = get('.av-sources');
+    const lastImage = new Map();
+    for (const [name, indices] of groups) {
+      if (!name) continue;
+      sources.hidden = false;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = name;
+      button.dataset.count = indices.length;
+      button.setAttribute('aria-label', name);
+      button.setAttribute('aria-description', indices.length + (indices.length === 1 ? ' image' : ' images'));
+      button.onclick = () => {
+        if (images[index].group !== name) select(lastImage.get(name) ?? indices[0]);
+      };
+      sources.append(button);
+    }
     const touches = new Map();
     let index = 0,
       zoom = 1,
@@ -120,6 +149,11 @@
         bh = stage.clientHeight;
       const odd = turn % 2;
       const ratio = Math.min((odd ? bh : bw) / image.naturalWidth, (odd ? bw : bh) / image.naturalHeight);
+      // Keep the same point under the centre on resize, expansion and rotation.
+      if (w && h) {
+        x *= (image.naturalWidth * ratio) / w;
+        y *= (image.naturalHeight * ratio) / h;
+      }
       w = image.naturalWidth * ratio;
       h = image.naturalHeight * ratio;
       const dx = Math.max(0, ((odd ? h : w) * zoom - bw) / 2),
@@ -134,7 +168,9 @@
         transform: `translate(-50%,-50%) translate(${x}px,${y}px) rotate(${turn * 90}deg) scale(${zoom})`,
       });
       plane.style.setProperty('--av-inverse', `rotate(${-turn * 90}deg) scale(${1 / zoom})`);
-      control('reset').textContent = Math.round(zoom * 100) + '%';
+      const percent = Math.round(zoom * 100) + '%';
+      control('reset').textContent = percent;
+      control('reset').setAttribute('aria-label', 'Reset zoom, currently ' + percent);
       control('minus').disabled = zoom <= 1;
       control('plus').disabled = zoom >= 8;
       remember();
@@ -155,6 +191,7 @@
     function setOpacity(value) {
       opacity = value;
       plane.classList.toggle('av-transparent', value === 0);
+      plane.querySelectorAll('.av-pin').forEach((pin) => (pin.hidden = value === 0));
       slider.value = String(value);
       get('output').textContent = value + '%';
       plane.style.setProperty('--av-opacity', value / 100);
@@ -201,8 +238,17 @@
       }
     }
     function select(n, state = null) {
+      w = h = 0;
+      tap = null;
       index = (n + images.length) % images.length;
       const item = images[index];
+      const group = item.group || '';
+      const indices = groups.get(group);
+      lastImage.set(group, index);
+      for (const button of sources.children) {
+        button.setAttribute('aria-pressed', button.textContent === group);
+      }
+      get('.av-nav').hidden = indices.length < 2;
       picked = -1;
       pins = practice ? [] : item.pins || [];
       turn = item.quarterTurns || 0;
@@ -220,7 +266,7 @@
       plane.hidden = true;
       message.textContent = 'Loading…';
       image = document.createElement('img');
-      image.alt = practice ? 'College station image' : item.caption || 'Study image';
+      image.alt = practice ? (item.target ? 'Pinned station image' : 'College station image') : item.caption || 'Study image';
       image.draggable = false;
       image.onload = (event) => {
         if (event.target !== image) return;
@@ -233,9 +279,18 @@
       };
       plane.append(image);
       image.src = item.src;
+      if (item.target) {
+        const [a, b] = item.target;
+        const target = document.createElement('span');
+        target.className = 'av-target';
+        target.style.left = a + '%';
+        target.style.top = b + '%';
+        plane.append(target);
+      }
       pins.forEach(([a, b, label], i) => {
         const pin = document.createElement('button');
         pin.className = 'av-pin';
+        pin.hidden = opacity === 0;
         pin.type = 'button';
         pin.setAttribute('aria-label', 'Marker ' + (i + 1) + ': ' + label);
         pin.style.left = a + '%';
@@ -250,6 +305,12 @@
       if (credit) {
         credit.replaceChildren();
         const caption = document.createElement('span');
+        if (indices.length > 1) {
+          const position = document.createElement('b');
+          position.className = 'av-position';
+          position.textContent = (indices.indexOf(index) + 1) + ' / ' + indices.length;
+          credit.append(position);
+        }
         caption.textContent = item.caption || '';
         const linked = /^https?:\/\//i.test(item.url);
         const source = document.createElement(linked ? 'a' : 'span');
@@ -265,7 +326,10 @@
         credit.hidden = !credit.childElementCount;
       }
       if (images.length > 1) {
-        [...strip.children].forEach((thumb, k) => thumb.setAttribute('aria-pressed', index === k));
+        [...strip.children].forEach((thumb, k) => {
+          thumb.hidden = (images[k].group || '') !== group;
+          thumb.setAttribute('aria-pressed', index === k);
+        });
         const current = strip.children[index];
         strip.scrollLeft = current.offsetLeft - strip.clientWidth / 2 + current.offsetWidth / 2;
       }
@@ -298,12 +362,28 @@
       expand.focus({ preventScroll: true });
       draw(true);
     }
+    function move(by) {
+      const list = groups.get(images[index].group || '');
+      if (list.length > 1) select(list[(list.indexOf(index) + list.length + by) % list.length]);
+    }
     const actions = {
+      prev: () => move(-1),
+      next: () => move(1),
       plus: () => zoomAt(zoom * 1.35),
       minus: () => zoomAt(zoom / 1.35),
       rotate: () => {
         turn++;
-        reset(false);
+        [x, y] = [-y, x];
+        draw();
+      },
+      width: () => {
+        if (!w || !h) return;
+        const scale = stage.clientWidth / (turn % 2 ? h : w);
+        zoom = scale < 1.001 ? 1 : Math.min(scale, 8);
+        x = 0;
+        // Begin at the top of tall lecture pages, ready to read down.
+        y = Math.max(0, ((turn % 2 ? w : h) * zoom - stage.clientHeight) / 2);
+        draw();
       },
       fit: () => reset(),
       reset: () => reset(false),
@@ -328,11 +408,12 @@
       };
     }
     if (images.length > 1) {
-      strip.hidden = false;
       images.forEach((item, i) => {
         const thumb = document.createElement('button');
         thumb.type = 'button';
-        thumb.title = i + 1 + ' / ' + images.length + (practice || !item.caption ? '' : ' · ' + item.caption);
+        if (!practice && item.kind) thumb.dataset.kind = item.kind;
+        const list = groups.get(item.group || '');
+        thumb.title = list.indexOf(i) + 1 + ' / ' + list.length + (practice || !item.caption ? '' : ' · ' + item.caption);
         thumb.setAttribute('aria-label', 'Image ' + thumb.title);
         const pic = document.createElement('img');
         pic.alt = '';
@@ -355,7 +436,8 @@
       return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.max(1, Math.hypot(a[0] - b[0], a[1] - b[1]))];
     }
     stage.onpointerdown = (e) => {
-      if (e.button !== 0 || e.target.closest('button')) return;
+      if (e.button !== 0 || (e.target.closest('button') && !touches.size)) return;
+      if (touches.size) tap = null;
       stage.focus({ preventScroll: true });
       stage.setPointerCapture(e.pointerId);
       touches.set(e.pointerId, local(e));
@@ -395,7 +477,7 @@
               Math.abs(dx) > 52 &&
               Math.abs(dx) > Math.abs(dy) * 2
             )
-              select(index - Math.sign(dx));
+              move(-Math.sign(dx));
           }
           start = null;
           remember();
@@ -404,6 +486,7 @@
       'wheel',
       (e) => {
         if (!popup && !e.ctrlKey && !e.metaKey && document.activeElement !== stage) return;
+        if (!popup && !e.ctrlKey && !e.metaKey && zoom === 1 && e.deltaY > 0) return;
         e.preventDefault();
         zoomAt(zoom * Math.exp(-clamp(e.deltaY, -120, 120) * 0.003), ...local(e), true);
       },
@@ -416,12 +499,19 @@
         return;
       }
       const key = e.key.toLowerCase();
-      const cmd = { '+': 'plus', '=': 'plus', '-': 'minus', 0: 'fit', r: 'rotate', f: 'expand', m: 'pins' }[
+      const cmd = { '+': 'plus', '=': 'plus', '-': 'minus', 0: 'fit', r: 'rotate', w: 'width', f: 'expand', m: 'pins' }[
         key
       ];
-      if (cmd && control(cmd)) actions[cmd]();
-      else if (images.length > 1 && (key === 'arrowleft' || key === 'arrowright'))
-        select(index + (key === 'arrowleft' ? -1 : 1));
+      if (cmd && control(cmd) && (cmd !== 'pins' || pins.length)) actions[cmd]();
+      else if (zoom > 1 && ['arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(key)) {
+        const step = e.shiftKey ? 160 : 46;
+        if (key === 'arrowup') y += step;
+        if (key === 'arrowdown') y -= step;
+        if (key === 'arrowleft') x += step;
+        if (key === 'arrowright') x -= step;
+        draw();
+      } else if (images.length > 1 && (key === 'arrowleft' || key === 'arrowright'))
+        move(key === 'arrowleft' ? -1 : 1);
       else if (popup && key === 'escape') popup.close();
       else return;
       e.stopPropagation();
@@ -444,7 +534,7 @@
       },
     };
     mounts.set(host, api);
-    const prior = recall();
+    const prior = images[0].group ? null : recall();
     select(prior?.index ?? 0, prior);
     return api;
   };

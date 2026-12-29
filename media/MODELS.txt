@@ -1,0 +1,9 @@
+Static 2D study illustrations in plates/
+BodyParts3D - The Database Center for Life Science - CC-BY-SA 2.1 Japan
+Z-Anatomy - The libre 3D atlas of anatomy - CC-BY-SA 4.0
+Kousaku OKUBO (original BodyParts3D model), Gauthier KERVYN (design, 3D, anatomy)
+Cranial Nerves and Foramina - University of Dundee, CAHID - CC BY 4.0
+Source and credits: https://github.com/Z-Anatomy/Models-of-human-anatomy/tree/cf1967839387baf412c50b47fc6a63fff30618a3
+Selected meshes were triangulated, quantized, recoloured and rendered for study.
+These derived meshes and renders are distributed under CC BY-SA 4.0:
+https://creativecommons.org/licenses/by-sa/4.0/

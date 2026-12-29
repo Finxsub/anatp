@@ -272,3 +272,21 @@ textarea:focus {
   color: #f9d4a3;
   line-height: 1.55;
 }
+
+.document-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.document-tools select {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+@media (max-width: 600px) {
+  .document-tools .btn {
+    flex: 1;
+    padding-inline: 8px;
+    white-space: nowrap;
+  }
+}
