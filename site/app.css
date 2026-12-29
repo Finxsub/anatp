@@ -413,3 +413,11 @@ html, aside, dialog, textarea, .av-credit {
     flex: 1;
   }
 }
+@media (min-width: 981px) and (min-height: 540px) and (max-height: 760px) {
+  .twins > div { grid-template-rows: auto minmax(0, 1fr) 18dvh; gap: 6px; }
+  .twins > div > select { padding-block: 6px; }
+  .twins > div > div > .av .av-credit { padding-block: 4px; }
+  .twins > div > div > .av .av-strip { padding-block: 3px; }
+  .twins > div > div > .av .av-strip button { height: 36px; }
+  .studying main:has(.twins) .kicker { display: none; }
+}
