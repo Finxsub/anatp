@@ -2,7 +2,8 @@
 
 ## Remaining work
 - [x] Generated a personal offline edition from the 11 local uploads. Keep original PDFs and full rendered pages out of public Git.
-- [ ] Verify all 227 pages, chart orientations, 19 station selection, and interactive flows in the personal edition.
+- [x] All 227 page images and 32 fields verified. All 19 exam slots have eligible questions.
+- [ ] Recheck the orientations of marked chart scans and the private browser flow after final packaging.
 - [ ] Refresh GitHub instructions and the downloadable preview so the first prototype does not get mistaken for the current work.
 - [ ] Have a qualified instructor review the likely viva questions and scoring points, and confirm ambiguous chart leaders (especially basal nuclei, Charts p. 46). These are revision aids, not official marking keys.
 - [ ] If more unlabelled college specimens become available, replace text recall with blind specimen identification. Name-only entries (patella, masseter, orbicularis oculi and oris) are study-only. Do not substitute internet material in practice.
@@ -27,3 +28,6 @@ The user requested a swarm to extend the first approved direction. Keep the dark
 
 Marks out of 100, divided by 4 for 25. OSPE 19 × 4 = 76. Histology 4 stations (epithelium, connective tissue, muscle, CNS including cornea and retina). Bones 3 (upper limb, lower limb, axial). Muscles 3 (upper, lower, head and neck or abdomen). Nerves 3 (upper, lower, head and neck). CNS 2 (brain, spinal cord or meninges). One each for joints, embryology chart, genetics and special sense. Viva 20, histological record 4.
 
+
+## Offline tools
+Run node tools/audit.cjs ../Anatomy/college to check the data and local pack. python tools/folder.py ../Anatomy/Anatomy.zip --college ../Anatomy/college produces the lower-memory offline folder. Extract before opening index.html.
