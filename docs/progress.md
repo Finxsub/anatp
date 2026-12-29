@@ -2,7 +2,7 @@
 
 ## Current state
 
-The 2D update is in source commit 193c44e. The matching GitHub Pages tree is 329bc94. Start from main for new work. The atlas-2d branch retains the checkpoints. Topic data in histology.js, limbs.js, neuro.js and charts.js matches baseline 464beb0 byte for byte. Keep topic names, order, questions and progress keys unchanged.
+The current viewer is in source commit c67c404. The matching GitHub Pages commit is dc51340. The original 2D update is in 193c44e. Start from main for new work. The atlas-2d branch retains the checkpoints. Topic data in histology.js, limbs.js, neuro.js and charts.js matches baseline 464beb0 byte for byte. Keep topic names, order, questions and progress keys unchanged.
 
 - College opens first for all 152 topics. The College and External groups stay independent in Compare. Practice uses college material or text only.
 - Added 31 focused college panels for 54 total. See [college review](college-review.md) for the 24 attachment diagrams and five notes-only topics.
@@ -10,9 +10,16 @@ The 2D update is in source commit 193c44e. The matching GitHub Pages tree is 329
 - The 43 Visible Human photographs serve 64 topics. See [credits and provenance](../site/media/PHOTOS.txt). Regional views show surrounding structures. The 22 photo markers are approximate and need review.
 - The viewer supports fit to width, expanded viewing, pan, pinch zoom, rotation and source-specific navigation.
 
+## Viewer and study workflow
+
+- Topic, comparison, practice and viva views use the chapter menu to free up image space. Expanded images use the full viewport. Select Controls or press H to show the tools.
+- Chapter cards fit diagrams and rotated pages. The thumbnail strip supports wheel scrolling. Marker opacity uses a larger slider with a visible level.
+- Recall mode persists on this device and reveals individual answers on demand. Arrow keys outside the image viewer move through the filtered topics. See the README for shortcuts.
+- Checked full-height expansion at nine viewport sizes from 320 to 1440 pixels wide. Checked the landscape tool panel at 568×320 and 820×390. Verified the selected scan survives expansion and closing.
+
 ## Verification
 
-From the repository root, all three checks passed on 193c44e.
+From the repository root, all three checks passed on c67c404.
 
 1. `node tools/audit.cjs` checked topic and image assignments.
 2. `python3 tools/smoke.py` passed at 1280 and 390 px for the site and the HTML export.
