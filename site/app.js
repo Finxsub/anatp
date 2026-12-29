@@ -487,11 +487,23 @@ function drawChain() {
   persist();
 }
 
+// Resolve embedded files on demand so the standalone atlas only decodes the selected PDF.
+function downloadSource(name) {
+  const link = document.createElement('a');
+  link.href = media('sources/' + name);
+  link.download = name;
+  document.body.append(link);
+  link.click();
+  link.remove();
+}
+
 function browse() {
   const book = state.book || 1;
   main.innerHTML =
     header('College pages', '11 documents · 227 pages', btn('Progress', 'go({book:null})', 'arrow-left')) +
-    `<div class="row"><select aria-label="Document" onchange="go({book:+this.value})">${counts.map((n, i) => `<option value="${i + 1}" ${i === book - 1 ? 'selected' : ''}>${cite(i + '-1').split(' · ')[0]} · ${n} pages</option>`).join('')}</select></div>
+    `<div class="document-tools"><select aria-label="Document" onchange="go({book:+this.value})">${counts.map((n, i) => `<option value="${i + 1}" ${i === book - 1 ? 'selected' : ''}>${cite(i + '-1').split(' · ')[0]} · ${n} pages</option>`).join('')}</select>
+ ${btn('Download PDF', 'downloadSource(documents[' + (book - 1) + '])', 'file-text')}
+ ${btn('Review sheet', "downloadSource('instructor-review.csv')", 'file-text')}</div>
  <div id="pages"></div>`;
   viewer(
     'pages',

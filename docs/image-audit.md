@@ -34,4 +34,4 @@ The original 227 PDF pages remain available in **Progress → College pages**, i
 
 Run `python3 tools/figures.py` from the repository root with PyMuPDF 1.26.6 to re-extract the 23 files in `site/figures/`. The filename starts with the compiled volume, PDF page number and image object number. The four model panels also carry a view name. This uses the repository PDFs directly and does not change their full-page renders.
 
-The visual review checks source matching and presentation. It does not establish that every answer or original handwritten label is medically correct. Use [the instructor review sheet](../si../site/sources/instructor-review.csv) for formal verification.
+The visual review checks source matching and presentation. It does not establish that every answer or original handwritten label is medically correct. Use [the instructor review sheet](../site/sources/instructor-review.csv) for formal verification.
