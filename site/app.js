@@ -230,10 +230,10 @@ function tags(t) {
 function card(t) {
   const cover = state.hidden ? t.exam : t.cover;
   const count = state.hidden ? 1 : t.images.filter((im) => im.group === cover?.group).length;
-  const tilt = cover?.quarterTurns ? 'rotate(' + 90 * cover.quarterTurns + 'deg) scale(1.6)' : 'none';
+  const tilt = cover?.quarterTurns ? 'rotate(' + 90 * cover.quarterTurns + 'deg)' : 'none';
   return `<article class="tile"><button onclick="inspect(${t.id})">
- <span class="photo ${cover?.group === 'External' ? 'art' : ''}" style="--scale:1;--y:50%">
- ${!cover ? icon(chapters[t.ch][1], 50) : `<img loading="lazy" style="transform:${tilt}" src="${media(cover.src)}" alt="">`}
+ <span class="photo ${t.ch === 0 ? '' : 'art'}" style="--scale:1;--y:50%">
+ ${!cover ? icon(chapters[t.ch][1], 50) : `<img loading="lazy" class="${cover.quarterTurns % 2 ? 'turned' : ''}" style="transform:${tilt}" src="${media(cover.src)}" alt="">`}
  ${cover ? `<span class="stack">${cover.group}${count > 1 ? icon('layers-2', 13) + count : ''}</span>` : ''}
  ${state.grade[t.id] ? `<span class="rated">${icon(state.grade[t.id] === 'again' ? 'rotate-ccw' : 'check', 13)}</span>` : ''}</span>
  <span class="caption"><strong>${state.hidden ? 'Topic ' + (t.id + 1) : esc(t.name)}</strong>${state.hidden ? '<small>Reveal</small>' : tags(t)}</span></button>${bookmark(t.id)}</article>`;
@@ -298,7 +298,9 @@ function detail() {
  <span class="row">${smallBtn('chevron-left', 'Previous topic', 'inspect(' + list.at(at - 1).id + ')')} ${at + 1} / ${list.length} ${smallBtn('chevron-right', 'Next topic', 'inspect(' + list[(at + 1) % list.length].id + ')')}</span></div>
  ${header(t.name, t.group, `<div class="row wrap">${bookmark(id)}${btn('Compare', 'compareGroup(' + id + ')', 'columns-2')}${btn('Viva', 'ask(' + id + ')', 'mic')}${t.testable ? btn('Practice', 'start([topics[' + id + ']])', 'play', true) : ''}</div>`)}
  <div class="study"><div id="primary" class="sticky"></div>
- <section class="box"><div class="kicker">${t.studyOnly ? 'Study only' : 'Key points'}</div>${answers(t)}
+ <section class="box study-notes"><div class="split"><div class="kicker">${t.studyOnly ? 'Study only' : 'Key points'}</div>
+ <button class="toggle" aria-pressed="${!!state.recall}" onclick="toggleRecall(this)">Recall mode<i></i></button></div>
+ <div id="study-answers">${answers(t, state.recall)}</div>
  <div class="source">${icon('file-text', 15)}${t.pages.map(cite).join(' · ')}</div>
  <div class="rule"></div><label for="note">My notes</label><textarea id="note" placeholder="Add a memory cue…" oninput="state.notes[${id}]=this.value;persist()">${esc(state.notes[id])}</textarea></section></div>`;
   viewer('primary', t.images);
@@ -307,13 +309,21 @@ function detail() {
 function reviewNote(t) {
   return t.reviewNote ? '<p class="review-note">' + esc(t.reviewNote) + '</p>' : '';
 }
-function answers(t) {
+function toggleRecall(button) {
+  state.recall = !state.recall;
+  button.setAttribute('aria-pressed', state.recall);
+  $('#study-answers').innerHTML = answers(topics[state.detail], state.recall);
+  persist();
+}
+function answers(t, recall = false) {
   return (
     reviewNote(t) +
     t.qa
       .map(
         ([q, a]) =>
-          `<div class="prompt">${esc(q)}</div><ul>${a.map((s) => '<li>' + esc(s) + '</li>').join('')}</ul>`,
+          recall
+            ? `<details class="recall-prompt"><summary>${esc(q)}</summary><ul>${a.map((s) => '<li>' + esc(s) + '</li>').join('')}</ul></details>`
+            : `<div class="prompt">${esc(q)}</div><ul>${a.map((s) => '<li>' + esc(s) + '</li>').join('')}</ul>`,
       )
       .join('')
   );
@@ -578,6 +588,10 @@ function render(top = true) {
     .join('');
   $('aside').innerHTML = rail();
   const target = [state.detail == null ? atlas : detail, compare, practice, viva, saved, progress][state.tab];
+  document.body.classList.toggle('studying',
+    target === detail || target === compare || target === viva ||
+    (target === practice && state.run?.n < state.run?.queue.length) ||
+    (target === progress && !!state.book));
   target();
   persist();
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
@@ -627,6 +641,20 @@ addEventListener('pagehide', () => {
 });
 document.addEventListener('keydown', (e) => {
   if (e.target.matches('input,textarea,select') || e.ctrlKey || e.metaKey || e.altKey || modal.open) return;
+  if (document.querySelector('.av-dialog[open]')) return;
+  if (state.tab === 0 && state.detail != null && !e.target.closest('.av')) {
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      e.preventDefault();
+      const direction = e.key === 'ArrowLeft' ? 'Previous' : 'Next';
+      main.querySelector('[aria-label="' + direction + ' topic"]').click();
+      return;
+    }
+    if (e.key.toLowerCase() === 'f' && !e.repeat) {
+      e.preventDefault();
+      viewers[0]?.expand();
+      return;
+    }
+  }
   if (e.key === '/') {
     e.preventDefault();
     searchSlides();

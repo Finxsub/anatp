@@ -11,6 +11,8 @@ Study practical anatomy across **9 chapters and 152 topics**. Compare specimens,
 Open the atlas online or extract the offline ZIP and open `index.html` in its folder. No account or installation is required.
 
 - **Atlas** · Press **/** to search, or use the chapter menu on a [phone](docs/Mobile.png). Images open on **College**. Choose **External** for supplemental figures, including 2D plates and specimen photographs. Press **W** to fit the width, **F** to expand or **0** to reset. Zoom and drag to inspect details.
+- **Study** · Turn on **Recall mode** in a topic to hide each answer until you select the question. The setting stays on as you move through topics. Use **←** and **→** to switch topics outside the viewer. Inside the viewer the arrows switch pictures or pan a zoomed image.
+- **Expanded view** · Select **Controls** or press **H** to show or hide the tools. Double-tap to zoom, swipe at normal size to change images, or press **Esc** to return.
 - **Practice** · Type your responses before revealing the suggested points. Select **Review again** to build a retry list. Stations use college images or text recall. Supplemental figures appear only during study.
 - **Progress → College pages** · Browse all 227 pages from the [11 original PDFs](site/sources/). Some pages show clinical and dissection photographs.
 
