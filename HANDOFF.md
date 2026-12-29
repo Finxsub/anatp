@@ -26,3 +26,6 @@ Open prototype/Anatomy-preview.html in a browser. This single-file export embeds
 The sample includes two slides per group and one illustrative viva question. Chapter links outside histology show marks outlines. Progress and ratings are intentionally in-memory. No grading, persistent user data, complete material ingestion or external study library yet. The public repository must not receive the other uploaded material without further authorization.
 
 After go, map the remaining practical tasks to source pages. Include bone identification, side and attachments, muscle origin, insertion, nerve and action, limb nerve roots, muscles and clinical effects, cranial nerve components, nuclei and branches, CNS landmarks, joints and their surfaces, embryology labels, genetic diagnosis, genotype and phenotype, special sense structures and the record checklist. Keep likely viva prompts distinct from official questions. Practice must never draw from internet images or supplemental notes.
+
+## Stage 4 · Syllabus and viewer checkpoint
+152 topic previews across all 9 exam chapters. Follow-ups are inferred from topic content. Markers, opacity, zoom, rotation, fullscreen and private college image fields are supported. Chapter data and viewer are ready for integration. Full app verification is pending. No raw PDF pages included in the public repository.
