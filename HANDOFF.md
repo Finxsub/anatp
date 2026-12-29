@@ -1,20 +1,21 @@
 # Anatomy by Subash · continuation guide
 
-## Remaining work
-- [x] Generated a personal offline edition from the 11 local uploads. Keep original PDFs and full rendered pages out of public Git.
-- [x] All 227 page images and 32 fields verified. All 19 exam slots have eligible questions.
+## Release checklist
+- [x] Updated the GitHub guide and desktop and phone screenshots for the current nine-chapter atlas. Checked the public data and all 19 station pools.
+- [x] Previously generated a personal offline edition from the 11 local uploads. Keep original PDFs and full rendered pages out of public Git.
+- [x] Previous private build verified 227 page images and 32 fields. All 19 exam slots have eligible questions.
 - [ ] Recheck the orientations of marked chart scans and the private browser flow after final packaging.
-- [ ] Refresh GitHub instructions and the downloadable preview so the first prototype does not get mistaken for the current work.
+- [ ] Rebuild and test the downloadable sample from the current source.
 - [ ] Have a qualified instructor review the likely viva questions and scoring points, and confirm ambiguous chart leaders (especially basal nuclei, Charts p. 46). These are revision aids, not official marking keys.
 - [ ] If more unlabelled college specimens become available, replace text recall with blind specimen identification. Name-only entries (patella, masseter, orbicularis oculi and oris) are study-only. Do not substitute internet material in practice.
 
 ## Current checkpoint
-The user requested a swarm to extend the first approved direction. Keep the dark Atlas look and Subash credit. Push each meaningful step to Finxsub/anatp main with an updated remaining-work list. No deployment requested. Public source checkout is /workspace/anatp. Never publish the rest of the college image pack without permission.
+Keep the dark Atlas look and Subash credit. Only the public sample belongs on GitHub. Keep originals, rendered images, and personal exports outside the checkout and server root.
 
 - Open prototype/index.html, or serve prototype/ via a local static server. No npm build. The original standalone export and walkthrough are historical.
 - app.js and app.css control the single-page UI. viewer.js and viewer.css control markers, opacity, zoom, panning, rotation, fullscreen and touch. histology.js, limbs.js, neuro.js and charts.js supply 152 topics and 365 inferred viva questions. references.js and refs/CREDITS.md cover 123 web illustrations. config.js selects the public sample mode. tools/college.py renders PDFs locally.
 - GitHub checkpoints cf6a9c5 (histology), 250bfb0 (topic map and viewer), 7312fbb (web figures) and b211df4 (integration). Public desktop and phone Chromium checks passed for Atlas, bookmarks, notes, comparisons, viva follow-ups, answer forms, review and reload persistence. State is local to a browser and device.
-- Next command from repo root if private render cache is absent: python tools/college.py /workspace/attachments /workspace/Anatomy/college (PyMuPDF 1.26.6). Existing cache contains 227 page images and 32 fields.
+- Next command from repo root if private render cache is absent: python tools/college.py /workspace/attachments /workspace/Anatomy/college (PyMuPDF 1.26.6). The original uploads and render cache are absent from the current checkout. A complete cache contains 227 page images and 32 fields.
 - Export from the repo root with python tools/export.py ../Anatomy/Anatomy.html --college ../Anatomy/college or omit --college for a shareable sample. The export includes offline figures and viewer scripts. Never copy the full edition into Git.
 
 ## Sources
