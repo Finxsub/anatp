@@ -1,6 +1,6 @@
 # Anatomy by Subash
 
-**Stage 1 · Visual references selected.** The user requested a UI prototype first. Do not begin the actual study app until they explicitly say go.
+**Stage 2 · Click-through prototype delivered. Waiting for go.** The user requested a UI prototype first. Do not begin the actual study app until they explicitly say go.
 
 Public destination confirmed by the user as Finxsub/anatp. Only the prototype, handoff and selected sample images are cleared for this public checkpoint. Keep the original PDFs, full extraction and other unpublished materials outside this checkout. Push a checkpoint with updated notes after each step. No deployment requested.
 
@@ -17,4 +17,12 @@ Marks out of 100, divided by 4 for 25. OSPE 19 × 4 = 76. Histology 4 stations (
 
 ## After approval only
 
-Build a minimal dark chapter atlas, compare groups, weighted priorities, sourced likely viva prompts, progress and quick revision. Keep college-only practice isolated from supplemental web illustrations with source links. Fill answers, then reveal short alternative scoring points. Verify image identity, chart orientation, transcriptions, sources and any clinical claims. Maintain a Progress tab and this handoff. For the next checkpoint, first complete and review the UI preview.
+Build a minimal dark chapter atlas, compare groups, weighted priorities, sourced likely viva prompts, progress and quick revision. Keep college-only practice isolated from supplemental web illustrations with source links. Fill answers, then reveal short alternative scoring points. Verify image identity, chart orientation, transcriptions, sources and any clinical claims. Maintain a Progress tab and this handoff.
+
+## Prototype checkpoint
+
+Open prototype/Anatomy-preview.html in a browser. This single-file export embeds the sample assets, fonts and icon licenses. The editable source is prototype/index.html with style.css, icons.js, preview.js and media/. The export and Walkthrough.pdf are snapshots. Regenerate them if changing the prototype. No server, package installation or deployment is required. Browser-tested the Atlas at 360, 390, 430, 768, 1024, 1280 and 1440 px widths. Tested hide names, slide navigation, compare, input and model answer, review, bookmarks, search, viva, chapter outline and marks dialog at 390 and 1440 px in Chromium.
+
+The sample includes two slides per group and one illustrative viva question. Chapter links outside histology show marks outlines. Progress and ratings are intentionally in-memory. No grading, persistent user data, complete material ingestion or external study library yet. The public repository must not receive the other uploaded material without further authorization.
+
+After go, map the remaining practical tasks to source pages. Include bone identification, side and attachments, muscle origin, insertion, nerve and action, limb nerve roots, muscles and clinical effects, cranial nerve components, nuclei and branches, CNS landmarks, joints and their surfaces, embryology labels, genetic diagnosis, genotype and phenotype, special sense structures and the record checklist. Keep likely viva prompts distinct from official questions. Practice must never draw from internet images or supplemental notes.

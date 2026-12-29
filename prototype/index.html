@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c0f12">
+  <title>Anatomy by Subash · UI preview</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <button class="logo" onclick="home()" aria-label="Anatomy by Subash, home">
+        <svg width="44" height="44" viewBox="-23 -23 46 46" id="mark" aria-hidden="true"></svg>
+        <span>Anatomy<small>by Subash</small></span>
+      </button>
+      <nav></nav>
+      <div class="utility">
+        <button class="search" onclick="searchSlides()" aria-label="Search slides"><span>Search slides</span><kbd>/</kbd></button>
+        <button id="saved" class="icon" onclick="savedSlides()" aria-label="Saved slides"></button>
+        <button id="menu" class="icon" onclick="drawer()" aria-label="Open chapter list"></button>
+      </div>
+    </div>
+  </header>
+  <div class="layout">
+    <aside></aside>
+    <main></main>
+  </div>
+  <dialog></dialog>
+  <script src="icons.js"></script>
+  <script src="preview.js"></script>
+</body>
+</html>
