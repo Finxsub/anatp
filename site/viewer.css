@@ -425,3 +425,55 @@ body:has(.av-dialog[open]) {
 .av .av-transparent .av-pin {
   pointer-events: none;
 }
+
+.av-sources, .av-nav {
+  display: flex;
+  flex: none;
+  align-items: center;
+  padding: 0 8px;
+  gap: 4px;
+  border-top: 1px solid #253039;
+}
+.av-sources {
+  padding-top: 8px;
+  flex-wrap: wrap;
+  border-top: 0;
+}
+.av .av-sources button, .av .av-nav > button {
+  min-height: 36px;
+  border-radius: 8px;
+  color: #acbcc7;
+  padding: 0 10px;
+}
+.av .av-sources button {
+  flex: 1 auto;
+  font-weight: 600;
+}
+.av .av-sources button[aria-pressed=true] {
+  color: var(--mint);
+  background: #16342f;
+}
+.av .av-nav > button {
+  background: #202b32;
+  flex: none;
+}
+.av .av-nav > button:hover, .av .av-sources button:hover {
+  background: #29373d;
+  color: white;
+}
+.av-nav .av-strip {
+  margin: auto;
+  min-width: 0;
+  padding: 9px 4px;
+}
+.av-target {
+  position: absolute;
+  transform: translate(-50%, -50%) var(--av-inverse);
+  border-radius: 50%;
+  width: 12px;
+  height: 12px;
+  border: 2px solid white;
+  background: #f02743;
+  box-shadow: 0 0 0 2px #30101c, 0 1px 8px #0008;
+  pointer-events: none;
+}

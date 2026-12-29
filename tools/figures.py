@@ -40,7 +40,7 @@ def extract():
     dest.mkdir(exist_ok=True)
     for key, bounds in FIGURES.items():
         volume, page, xref = map(int, key.split('-')[:3])
-        with fitz.open(ROOT / f'sources/Anatomy OSPE compiled-{volume}.pdf') as doc:
+        with fitz.open(ROOT / f'site/sources/Anatomy OSPE compiled-{volume}.pdf') as doc:
             if xref not in {im[0] for im in doc[page - 1].get_images()}:
                 raise ValueError(f'Unknown PDF image {key}')
             image = doc.extract_image(xref)

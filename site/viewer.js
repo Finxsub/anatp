@@ -31,11 +31,19 @@
       host.textContent = 'No image available';
       return;
     }
+    // Only move within the selected source. A swipe never crosses into outside material.
+    const groups = new Map();
+    images.forEach((item, i) => {
+      const name = item.group || '';
+      if (!groups.has(name)) groups.set(name, []);
+      groups.get(name).push(i);
+    });
     const el = document.createElement('div');
     el.className = 'av' + (practice ? ' av-practice' : '');
     el.setAttribute('role', 'group');
     el.setAttribute('aria-label', 'Image viewer');
     el.innerHTML = `
+      <div class="av-sources" hidden></div>
       <div class="av-tools">
         <div class="av-zoom">${tool('minus', 'Zoom out (−)')}<button type="button" data-av="reset" title="Reset zoom (0)">100%</button>${tool('plus', 'Zoom in (+)')}</div>
         ${tool('fit', 'Fit and reset (0)')}${tool('rotate', 'Rotate right (R)')}${tool('expand', 'Expand image (F)')}
@@ -53,7 +61,11 @@
       </div>
       <div class="av-legend" hidden>${tool('back', 'Previous marker')}<div aria-live="polite"></div>${tool('forward', 'Next marker')}</div>`
       }
-      <div class="av-strip" hidden></div>
+      <div class="av-nav" hidden>
+        <button type="button" data-av="prev" aria-label="Previous image">${svg('back')}</button>
+        <div class="av-strip"></div>
+        <button type="button" data-av="next" aria-label="Next image">${svg('forward')}</button>
+      </div>
       ${practice ? '' : '<div class="av-credit" hidden></div>'}`;
     host.replaceChildren(el);
     const get = (selector) => el.querySelector(selector);
@@ -66,6 +78,17 @@
       legend = get('.av-legend');
     const slider = get('input'),
       expand = control('expand');
+    const sources = get('.av-sources');
+    const lastImage = new Map();
+    for (const [name, indices] of groups) {
+      if (!name) continue;
+      sources.hidden = false;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = name;
+      button.onclick = () => select(lastImage.get(name) ?? indices[0]);
+      sources.append(button);
+    }
     const touches = new Map();
     let index = 0,
       zoom = 1,
@@ -203,6 +226,13 @@
     function select(n, state = null) {
       index = (n + images.length) % images.length;
       const item = images[index];
+      const group = item.group || '';
+      const indices = groups.get(group);
+      lastImage.set(group, index);
+      for (const button of sources.children) {
+        button.setAttribute('aria-pressed', button.textContent === group);
+      }
+      get('.av-nav').hidden = indices.length < 2;
       picked = -1;
       pins = practice ? [] : item.pins || [];
       turn = item.quarterTurns || 0;
@@ -220,7 +250,7 @@
       plane.hidden = true;
       message.textContent = 'Loading…';
       image = document.createElement('img');
-      image.alt = practice ? 'College station image' : item.caption || 'Study image';
+      image.alt = practice ? (item.target ? 'Pinned station image' : 'College station image') : item.caption || 'Study image';
       image.draggable = false;
       image.onload = (event) => {
         if (event.target !== image) return;
@@ -233,6 +263,14 @@
       };
       plane.append(image);
       image.src = item.src;
+      if (item.target) {
+        const [a, b] = item.target;
+        const target = document.createElement('span');
+        target.className = 'av-target';
+        target.style.left = a + '%';
+        target.style.top = b + '%';
+        plane.append(target);
+      }
       pins.forEach(([a, b, label], i) => {
         const pin = document.createElement('button');
         pin.className = 'av-pin';
@@ -265,7 +303,10 @@
         credit.hidden = !credit.childElementCount;
       }
       if (images.length > 1) {
-        [...strip.children].forEach((thumb, k) => thumb.setAttribute('aria-pressed', index === k));
+        [...strip.children].forEach((thumb, k) => {
+          thumb.hidden = (images[k].group || '') !== group;
+          thumb.setAttribute('aria-pressed', index === k);
+        });
         const current = strip.children[index];
         strip.scrollLeft = current.offsetLeft - strip.clientWidth / 2 + current.offsetWidth / 2;
       }
@@ -298,7 +339,13 @@
       expand.focus({ preventScroll: true });
       draw(true);
     }
+    function move(by) {
+      const list = groups.get(images[index].group || '');
+      if (list.length > 1) select(list[(list.indexOf(index) + list.length + by) % list.length]);
+    }
     const actions = {
+      prev: () => move(-1),
+      next: () => move(1),
       plus: () => zoomAt(zoom * 1.35),
       minus: () => zoomAt(zoom / 1.35),
       rotate: () => {
@@ -328,11 +375,11 @@
       };
     }
     if (images.length > 1) {
-      strip.hidden = false;
       images.forEach((item, i) => {
         const thumb = document.createElement('button');
         thumb.type = 'button';
-        thumb.title = i + 1 + ' / ' + images.length + (practice || !item.caption ? '' : ' · ' + item.caption);
+        const list = groups.get(item.group || '');
+        thumb.title = list.indexOf(i) + 1 + ' / ' + list.length + (practice || !item.caption ? '' : ' · ' + item.caption);
         thumb.setAttribute('aria-label', 'Image ' + thumb.title);
         const pic = document.createElement('img');
         pic.alt = '';
@@ -395,7 +442,7 @@
               Math.abs(dx) > 52 &&
               Math.abs(dx) > Math.abs(dy) * 2
             )
-              select(index - Math.sign(dx));
+              move(-Math.sign(dx));
           }
           start = null;
           remember();
@@ -421,7 +468,7 @@
       ];
       if (cmd && control(cmd)) actions[cmd]();
       else if (images.length > 1 && (key === 'arrowleft' || key === 'arrowright'))
-        select(index + (key === 'arrowleft' ? -1 : 1));
+        move(key === 'arrowleft' ? -1 : 1);
       else if (popup && key === 'escape') popup.close();
       else return;
       e.stopPropagation();
@@ -444,7 +491,7 @@
       },
     };
     mounts.set(host, api);
-    const prior = recall();
+    const prior = images[0].group ? null : recall();
     select(prior?.index ?? 0, prior);
     return api;
   };

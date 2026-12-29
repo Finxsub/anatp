@@ -12,7 +12,7 @@ Open the atlas online or extract the offline ZIP and open `index.html` in its fo
 
 - **Atlas** · Press **/** to search, or use the chapter menu on a [phone](docs/Mobile.png). Open an image to zoom, rotate or adjust markers.
 - **Practice** · Type your responses before revealing the suggested points. Select **Review again** to build a retry list. Stations use college images or text recall. Supplemental figures appear only during study.
-- **Progress → College pages** · Browse all 227 pages from the [11 original PDFs](sources/). Some pages show clinical and dissection photographs.
+- **Progress → College pages** · Browse all 227 pages from the [11 original PDFs](site/sources/). Some pages show clinical and dissection photographs.
 
 Notes, drafts, bookmarks and progress stay in the current browser on this device. Clearing site data removes them. File storage behavior varies by browser.
 
@@ -20,4 +20,4 @@ Notes, drafts, bookmarks and progress stay in the current browser on this device
 
 College compilation by Amit Alok Mandal, 12th batch. See [credits and licenses for the 123 study illustrations](site/refs/CREDITS.md).
 
-These revision aids still need instructor review. The A–D labels on OSPE Charts p. 46 are provisional. See the [review sheet](docs/instructor-review.csv) and [checks and export instructions](docs/maintenance.md).
+These revision aids still need instructor review. The A–D labels on OSPE Charts p. 46 are provisional. See the [review sheet](site/sources/instructor-review.csv) and [checks and export instructions](docs/maintenance.md).
