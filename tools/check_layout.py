@@ -41,6 +41,7 @@ def check_layout(browser, url, width, height):
     expect(left.locator(".av-zoom")).to_have_value("200")
     expect(left.locator(".av-credit")).to_contain_text("External")
     page.evaluate("start([topics[0]])")
+    page.locator("#model textarea").first.evaluate("e => e.style.height = innerHeight + 'px'")
     check_scroll(page, "#test", "#model")
     page.locator("#test .av-zoom").select_option("150")
     page.get_by_role("button", name="Show model answer").click()

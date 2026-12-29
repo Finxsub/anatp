@@ -20,6 +20,6 @@ Notes, drafts, bookmarks and progress stay in the current browser on this device
 
 ## Sources and review
 
-College compilation by Amit Alok Mandal, 12th batch. See [credits and licenses for the 123 study illustrations](site/refs/CREDITS.md), [2D plates](site/media/MODELS.txt) and [specimen photos](site/media/PHOTOS.txt). Some photos show a region only. Photo markers are approximate. See [image review](docs/image-audit.md) and [progress](docs/progress.md).
+College compilation by Amit Alok Mandal, 12th batch. See [credits and licenses for the 123 study illustrations](site/refs/CREDITS.md), [2D plates](site/media/MODELS.txt) and [specimen photos](site/media/PHOTOS.txt). Some photos show a region only. See [image review](docs/image-audit.md) and [progress](docs/progress.md).
 
 These revision aids still need instructor review. The A–D labels on OSPE Charts p. 46 are provisional. See the [review sheet](site/sources/instructor-review.csv) and [checks and export instructions](docs/maintenance.md).
