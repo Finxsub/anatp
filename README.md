@@ -10,7 +10,7 @@ Study practical anatomy across **9 chapters and 152 topics**. Compare specimens,
 
 Open the atlas online or extract the offline ZIP and open `index.html` in its folder. No account or installation is required.
 
-- **Atlas** · Press **/** to search, or use the chapter menu on a [phone](docs/Mobile.png). Open an image to zoom, rotate or adjust markers.
+- **Atlas** · Press **/** to search, or use the chapter menu on a [phone](docs/Mobile.png). Images open on **College**. Choose **External** for supplemental figures, including 2D plates and specimen photographs. Press **W** to fit the width, **F** to expand or **0** to reset. Zoom and drag to inspect details.
 - **Practice** · Type your responses before revealing the suggested points. Select **Review again** to build a retry list. Stations use college images or text recall. Supplemental figures appear only during study.
 - **Progress → College pages** · Browse all 227 pages from the [11 original PDFs](site/sources/). Some pages show clinical and dissection photographs.
 
@@ -18,6 +18,6 @@ Notes, drafts, bookmarks and progress stay in the current browser on this device
 
 ## Sources and review
 
-College compilation by Amit Alok Mandal, 12th batch. See [credits and licenses for the 123 study illustrations](site/refs/CREDITS.md).
+College compilation by Amit Alok Mandal, 12th batch. See [credits and licenses for the 123 study illustrations](site/refs/CREDITS.md), [2D plates](site/media/MODELS.txt) and [specimen photos](site/media/PHOTOS.txt). Some photos show a region only. Photo markers are approximate. See [image review](docs/image-audit.md) and [progress](docs/progress.md).
 
 These revision aids still need instructor review. The A–D labels on OSPE Charts p. 46 are provisional. See the [review sheet](site/sources/instructor-review.csv) and [checks and export instructions](docs/maintenance.md).

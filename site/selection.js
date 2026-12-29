@@ -52,6 +52,81 @@ window.imageSelection = (() => {
     select(t.name, 's' + t.field, histologyRefs[t.name] || '');
   }
 
+  // Bones and muscles. Keep each original slide available alongside its
+  // focused panel, including the labelled full slide for the skull base.
+  figure('Clavicle', '2-19-164', '802 914');
+  figure('Scapula', '2-20-171', '803 802 914');
+  figure('Humerus', '3-3-52', '804 914 915');
+  figure('Radius', '3-4-59', '805 915').pins = [
+    [21, 48, 'Radius · anterior view'], [82, 48, 'Radius · posterior view'],
+  ];
+  figure('Ulna', '3-4-59', '805 915').pins = [
+    [31, 48, 'Ulna · anterior view'], [72, 48, 'Ulna · posterior view'],
+  ];
+  figure('Carpal bones · X-ray', '3-6-71', '806 805');
+  figure('Hip bone', '3-8-90', '808 807 916');
+  figure('Femur', '3-11-119', '810 916 917');
+  figure('Tibia', '3-13-136', '811 917 919');
+  figure('Fibula', '3-16-155', '811 919');
+  select('Patella', 'refs/917.webp', '917').pins = [[24, 73, 'Patella']];
+  figure('Skull · cranial and facial bones', '3-19-174', '704 705 711 713');
+  figure('Skull sutures & fontanelles', '3-18-168', '905 901 702');
+  figure('Pterion · lateral skull', '3-20-179', '705 708 709');
+  figure('Skull base · foramina', '4-1-26', '707 727 709 710');
+  figure('Mandible', '4-3-52', '726 705');
+  figure('Sternum', '4-4-58', '721');
+  figure('Typical rib', '4-6-70', '721 732');
+  figure('First rib', '4-7-78', '721');
+  figure('Second rib', '4-8-85', '721');
+  select('Lower atypical ribs', 'refs/721.webp', '721').pins = [
+    [67, 64, 'Rib 11'], [68, 72, 'Rib 12'],
+  ];
+  figure('Typical cervical vertebra', '4-11-106', '723 718');
+  figure('Atlas · C1', '4-12-113-c1', '723 912');
+  figure('Axis · C2', '4-12-113-c2', '723 912');
+  figure('Vertebra prominens · C7', '4-12-113-c7', '723 718');
+  figure('Thoracic vertebrae', '4-14-127', '719 732 718');
+  figure('Lumbar vertebrae', '4-16-139', '725 718');
+
+  // Where the muscle slide only contains notes, use the matching labelled
+  // attachment on a college osteology plate. Pins identify attachment sites,
+  // not muscle bellies. The external group provides whole-muscle context.
+  function attachment(name, key, bone, x, y, refs) {
+    const entry = figure(name, key, refs);
+    entry.caption = name + ' · attachment on ' + bone;
+    entry.pins = [[x, y, name + ' attachment']];
+  }
+  figure('Pectoralis major', '4-19-165', '1119 1105');
+  figure('Pectoralis minor', '4-20-171', '1118 1105');
+  attachment('Biceps brachii', '2-20-170', 'scapula', 40, 22, '1120 1101 1105');
+  attachment('Coracobrachialis', '3-3-52', 'humerus', 29, 42, '1119 1129');
+  attachment('Brachialis', '3-3-52', 'humerus', 26, 51, '1120 1105');
+  figure('Triceps brachii', '5-2-41', '1120 1119 1105');
+  attachment('Brachioradialis', '3-3-52', 'humerus', 22, 78, '1120 1105');
+  attachment('Pronator teres', '3-5-66', 'radius', 24, 52, '1120 1130');
+  attachment('Deltoid', '3-3-52', 'humerus', 23, 42, '1119 1118 1105');
+  attachment('Rectus femoris', '3-10-103', 'hip bone', 62, 49, '1122 1105 1133');
+  attachment('Vastus medialis', '3-12-125', 'femur', 22, 20, '1122 1105 1133');
+  attachment('Vastus lateralis', '3-12-125', 'femur', 17, 15, '1122 1105 1133');
+  attachment('Vastus intermedius', '3-12-125', 'femur', 18, 27, '1133 1122');
+  attachment('Sartorius', '3-10-103', 'hip bone', 69, 39, '1122 1105 1133');
+  attachment('Gracilis', '3-10-103', 'hip bone', 62, 77, '1122 1105 1133');
+  attachment('Gluteus maximus', '3-10-103', 'hip bone', 36, 29, '1105 1122');
+  attachment('Gluteus medius', '3-10-103', 'hip bone', 45, 22, '1122 1105');
+  attachment('Biceps femoris', '3-12-125', 'femur', 77, 36, '1122 1105 1133');
+  attachment('Semitendinosus', '3-10-103', 'hip bone', 36, 81, '1122 1105 1133');
+  attachment('Semimembranosus', '3-14-143', 'tibia', 70, 9, '1122 1105 1133');
+  attachment('Gastrocnemius', '3-12-125', 'femur', 76, 85, '1123 1105 1134');
+  attachment('Soleus', '3-14-143', 'tibia', 74, 28, '1123 1105 1134');
+  attachment('Trapezius', '2-19-164', 'clavicle', 28, 9, '1118 1610 1117');
+  attachment('Sternocleidomastoid', '2-19-164', 'clavicle', 67, 20, '1610 1117 1105');
+  select('Masseter', 'refs/1108.webp', '1108 726').pins = [[22, 64, 'Masseter']];
+  select('Orbicularis oculi', 'refs/1106.webp', '1106').pins = [[16, 42, 'Orbicularis oculi']];
+  select('Orbicularis oris', 'refs/1106.webp', '1106').pins = [[22, 75, 'Orbicularis oris']];
+  attachment('External oblique', '3-10-103', 'hip bone', 59, 17, '1112 1105');
+  attachment('Internal oblique', '3-10-103', 'hip bone', 54, 13, '1112');
+  attachment('Rectus abdominis', '3-10-103', 'hip bone', 65, 73, '1112 1105');
+
   figure('Radial nerve', '5-18-151', '1321 1120', ['5-18']).pins = [
     [55, 24, 'Radial nerve'], [52, 53, 'Supinator'], [58, 73, 'Superficial branch'],
   ];

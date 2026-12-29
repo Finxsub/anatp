@@ -36,6 +36,19 @@ def serve(directory):
 
 
 def exercise(page):
+    page.evaluate(r"""() => {
+        if (topics.length !== 152) throw Error('Topic count');
+        for (const t of topics) {
+            if (t.cover.group !== 'College' || (t.exam && t.exam.group !== 'College'))
+                throw Error('Non-college cover or station: ' + t.name);
+            if (new Set(t.images.map(i => i.src)).size !== t.images.length)
+                throw Error('Duplicate image: ' + t.name);
+            for (const im of t.images) {
+                const local = /^(college|college-clean|figures)\//.test(im.src);
+                if (im.group !== (local ? 'College' : 'External')) throw Error(im.src);
+            }
+        }
+    }""")
     main = page.locator("main")
     nav = page.locator("nav")
 
@@ -105,6 +118,16 @@ def exercise(page):
     click("External", main.locator("#primary .av-sources"))
     expect(main.locator("#primary .av-plane img")).to_be_visible()
     expect(main.locator("#primary .av-credit a")).to_be_visible()
+    view = main.locator("#primary")
+    expect(view.locator(".av-credit")).to_contain_text("2D illustration")
+    view.locator('button[data-kind="Photo"]').click()
+    expect(view.locator(".av-credit")).to_contain_text("Specimen photo")
+    expect(view.locator(".av-plane img")).to_be_visible()
+    click("College", view.locator(".av-sources"))
+    expect(view.locator(".av-credit")).to_contain_text("Compiled 2 · p. 19")
+    expect(view.locator('button[data-kind="Photo"]')).to_be_hidden()
+    click("Fit to width (W)", view)
+    click("Fit and reset (0)", view)
     click("Practice")
     expect(main.locator("#test img")).to_have_count(0)
     expect(main).to_contain_text("Recall")

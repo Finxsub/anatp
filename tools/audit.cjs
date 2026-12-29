@@ -6,7 +6,7 @@ const site = path.resolve(__dirname, '../site');
 const pack = process.argv[2] || path.join(site, 'college');
 
 global.window = global;
-for (const name of ['config', 'rotations', 'limbs', 'neuro', 'histology', 'charts', 'references']) {
+for (const name of ['config', 'rotations', 'limbs', 'neuro', 'histology', 'charts', 'references', 'selection', 'pairs', 'plates', 'photos']) {
   require(path.join(site, name + '.js'));
 }
 
@@ -60,3 +60,24 @@ console.log(
   Object.keys(chartTurns).length,
   'rotations',
 );
+
+// Gallery assignments are keyed by the unmodified topic names.
+const allNames = topics.map(t => t.name).sort();
+assert.equal(allNames.length, 152);
+assert.deepEqual(Object.keys(imageSelection).sort(), allNames);
+for (const name of [...Object.keys(photos), ...Object.keys(chartPairs)]) assert(allNames.includes(name), name);
+const limbNames = topics.filter(t => t.ch === 1 || t.ch === 2).map(t => t.name).sort();
+assert.deepEqual(Object.keys(plates).sort(), limbNames);
+for (const name of limbNames) assert(photos[name], name);
+for (const im of [...Object.values(photos), ...Object.values(plates)]) {
+  assert(im.url.startsWith('https://') && im.source);
+  assert(fs.statSync(path.join(site, im.src)).size > 512, im.src);
+}
+for (const [name, item] of Object.entries(imageSelection)) {
+  if (item.page) {
+    assert(pages.has(item.page), name);
+    assert(fs.existsSync(path.join(site, item.first)), item.first);
+  }
+  for (const id of item.refs) assert(references.some(im => im.src === 'refs/' + id + '.webp'), name + ' ' + id);
+}
+console.log(limbNames.length, 'bone and muscle plates,', Object.keys(photos).length, 'topics with specimen photos');

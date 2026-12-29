@@ -60,7 +60,7 @@ for (const [name, src] of Object.entries({
   "Rectus abdominis": "plates/56.webp"
 })) {
   plates[name] = {
-    src, caption: name + ' · 2D illustration',
+    src, kind: '2D', caption: name + ' · 2D illustration',
     source: 'Z-Anatomy / BodyParts3D · CC BY-SA 4.0',
     url: 'https://github.com/Z-Anatomy/Models-of-human-anatomy/tree/cf1967839387baf412c50b47fc6a63fff30618a3',
   };

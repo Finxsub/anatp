@@ -20,7 +20,7 @@ python3 tools/smoke.py
 python3 tools/check_pack.py
 ```
 
-The smoke test covers desktop and mobile browsers on the site and a fresh single-file export. The package test compares the 262 college image files byte for byte by hash, checks all 98 chart orientations and completes 19 stations in both offline formats. To inspect the charts visually, add `--contact-sheet ../charts.jpg` with Pillow installed. Choose a new output file.
+The smoke test covers desktop and mobile browsers on the site and a fresh single-file export. The package test compares all 543 gallery files (including the original 262 college images) byte for byte by hash, checks all 98 chart orientations and completes 19 stations in both offline formats. To inspect the charts visually, add `--contact-sheet ../charts.jpg` with Pillow installed. Choose a new output file.
 
 ## Build offline copies
 
@@ -38,3 +38,10 @@ Extract the ZIP before opening `Anatomy/index.html`. It uses less memory than th
 - A 19-station exam includes four histology stations, three each for bones, muscles and nerves, two for CNS and one each for joints, embryology, genetics and special senses. OSPE contributes 76 marks, viva 20 and the histology record 4. Divide by four for the final mark out of 25.
 - Patella, masseter, orbicularis oculi and orbicularis oris remain study-only. Use unlabelled college specimens for new identification questions.
 - Regenerate the blank [review sheet](../site/sources/instructor-review.csv) with `node tools/review.cjs > site/sources/instructor-review.csv`. Keep a separate working copy. A qualified instructor should record status, correction or source, name and date. Check the printed leaders on OSPE Charts pp. 46–47 against M1 AT-3 pp. 10–11 before approving basal nuclei labels.
+
+
+## Gallery maintenance
+
+The checked-in images require no build. Regenerate the 54 focused college images with `python3 tools/figures.py` using PyMuPDF 1.26.6. To refresh the 57 static bone and muscle illustrations run `python3 tools/plates.py` with Playwright and Chromium. Only the offline rendering tool uses geometry. Never load tools/models.js in the site. For source credits and processing details see site/media/MODELS.txt and site/media/PHOTOS.txt.
+
+Study galleries use exact topic names in site/selection.js, site/plates.js and site/photos.js. Keep original college page references and source groups intact. Use labelled figures and external material for study only. Re-run all three checks after changes.

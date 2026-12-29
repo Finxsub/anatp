@@ -153,11 +153,16 @@ def main():
             name: sha256((pack / name).read_bytes()).hexdigest() for name in FILES
         }
 
+        for folder in ("figures", "college-clean", "plates", "photos", "refs"):
+            for file in (TOOLS.parent / "site" / folder).iterdir():
+                if file.suffix in {".jpg", ".webp"}:
+                    hashes[folder + "/" + file.name] = sha256(file.read_bytes()).hexdigest()
+
         def exercise(page):
             page.evaluate(
                 """async hashes => {
                 for (const [name, expected] of Object.entries(hashes)) {
-                    const file = await fetch(media('college/' + name));
+                    const file = await fetch(media(name.includes('/') ? name : 'college/' + name));
                     const hash = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
                     const hex = Array.from(new Uint8Array(hash), b => b.toString(16).padStart(2, '0')).join('');
                     if (hex !== expected) throw Error('Mismatched file: ' + name);
@@ -168,7 +173,7 @@ def main():
             check_charts(page)
             check_exam(page)
             print(
-                f"Verified {len(FILES)} files, {len(ANGLES)} chart rotations and 19 stations.",
+                f"Verified {len(hashes)} files, {len(ANGLES)} chart rotations and 19 stations.",
                 flush=True,
             )
 

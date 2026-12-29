@@ -9,6 +9,37 @@ ROOT = Path(__file__).resolve().parents[1]
 # Volume, page, embedded PDF image number. Some models share one image, so
 # select the corresponding panel in original pixels (left, top, right, bottom).
 FIGURES = {
+    '2-19-164': None,
+    '2-20-170': None,
+    '2-20-171': None,
+    '3-10-103': None,
+    '3-11-119': None,
+    '3-12-125': None,
+    '3-13-136': None,
+    '3-14-143': None,
+    '3-16-155': None,
+    '3-18-168': None,
+    '3-19-174': None,
+    '3-20-179': None,
+    '3-3-52': None,
+    '3-4-59': None,
+    '3-5-66': None,
+    '3-6-71': None,
+    '4-1-26': None,
+    '4-11-106': None,
+    '4-12-113-c1': (0, 0, 550, 265),
+    '4-12-113-c2': (0, 265, 550, 571),
+    '4-12-113-c7': (0, 571, 550, 853),
+    '4-14-127': None,
+    '4-16-139': None,
+    '4-19-165': None,
+    '4-20-171': None,
+    '4-3-52': None,
+    '4-4-58': None,
+    '4-6-70': None,
+    '4-7-78': None,
+    '4-8-85': None,
+    '5-2-41': None,
     '3-8-90': None,  # acetabulum
     '5-17-141': None,  # ulnar
     '5-17-144': None,  # median

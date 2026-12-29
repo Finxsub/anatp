@@ -411,6 +411,7 @@
       images.forEach((item, i) => {
         const thumb = document.createElement('button');
         thumb.type = 'button';
+        if (!practice && item.kind) thumb.dataset.kind = item.kind;
         const list = groups.get(item.group || '');
         thumb.title = list.indexOf(i) + 1 + ' / ' + list.length + (practice || !item.caption ? '' : ' · ' + item.caption);
         thumb.setAttribute('aria-label', 'Image ' + thumb.title);

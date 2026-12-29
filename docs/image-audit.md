@@ -16,7 +16,9 @@ The original 227 PDF pages remain available in **Progress → College pages**, i
 
 ## How the first image is chosen
 
-[The gallery selections](../site/selection.js) use exact topic names for the 95 topics outside the bone and muscle chapters. Ninety-four start with college material. Abducens nerve VI opens with the external cranial nerve diagram because the college clinical note is text and the inferior brain photograph in Compiled 6 p. 17 explicitly says that VI and VII are absent. The reference stays in its own source group, and the original clinical page remains in the college group.
+[The gallery selections](../site/selection.js) cover all 152 topics by exact name. College always opens first. For Abducens nerve VI, the college page is clinical notes. Compiled 6 p. 17 explicitly says VI and VII are absent, so the cranial nerve illustration is under External. See [bone and muscle decisions](college-review.md) for five more topics with only college notes.
+
+The External group includes [57 static 2D plates](../site/media/MODELS.txt) and [Visible Human specimen photographs](../site/media/PHOTOS.txt). The 43 photos serve 64 topics. They are transverse sections, sometimes showing the general region. Of the 57 bone and muscle topics, 22 have approximate photo markers and 35 have regional views. Fourteen have reduced resolution leg sections. Marker placement and levels need instructor review. These photographs and illustrations are excluded from assessment.
 
 | Section | Decisions |
 |---|---|
@@ -32,6 +34,6 @@ The original 227 PDF pages remain available in **Progress → College pages**, i
 
 ## Maintaining focused figures
 
-Run `python3 tools/figures.py` from the repository root with PyMuPDF 1.26.6 to re-extract the 23 files in `site/figures/`. The filename starts with the compiled volume, PDF page number and image object number. The four model panels also carry a view name. This uses the repository PDFs directly and does not change their full-page renders.
+Run `python3 tools/figures.py` from the repository root with PyMuPDF 1.26.6 to re-extract the 54 files in `site/figures/`. The filename starts with the compiled volume, PDF page number and image object number. The four model panels also carry a view name. This uses the repository PDFs directly and does not change their full-page renders.
 
 The visual review checks source matching and presentation. It does not establish that every answer or original handwritten label is medically correct. Use [the instructor review sheet](../site/sources/instructor-review.csv) for formal verification.

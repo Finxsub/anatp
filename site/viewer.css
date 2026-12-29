@@ -536,3 +536,17 @@ body:has(.av-dialog[open]) {
     z-index: 2;
   }
 }
+.av-strip button[data-kind] {
+  position: relative;
+}
+.av-strip button[data-kind]::after {
+  content: attr(data-kind);
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  padding: 1px 4px;
+  border-radius: 0 4px 0 0;
+  background: #0b141def;
+  color: #fff;
+  font: 600 10px/1.5 Inter, sans-serif;
+}

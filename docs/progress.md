@@ -11,3 +11,8 @@ Work on a 2D-only atlas. Keep college pictures first and separate external illus
 - 57 static plates generated and visually checked as a contact sheet. Only WebP files are served. Geometry and render tools are outside site/.
 - College and External groups wired across study and comparison. Initial desktop and mobile smoke checks passed on both the source and HTML export.
 - Pending: final bone and muscle college selections, full validation, specimen photos where obtainable.
+
+## Third checkpoint
+- Added 31 focused college panels, 54 total. All 152 topics open on college material. 839 gallery assignments checked. See college-review.md for attachment diagrams and notes-only gaps.
+- Linked 43 real Visible Human photos to 64 topics, including all 57 bones and muscles. See site/media/PHOTOS.txt for provenance. The 35 regional bone and muscle photos are not individually identified structures. Prioritize higher-resolution replacements for the 14 lower limb topics. Use site/photos.js to identify each by its low-resolution caption.
+- Original topic data files match 464beb0 byte for byte. Verification of both exports in progress.
