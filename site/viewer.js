@@ -371,9 +371,25 @@
       if (!touches.has(e.pointerId) || !image.naturalWidth) return;
       touches.set(e.pointerId, local(e));
       const [a, b, d] = points();
+      const drag = e.pointerType === 'touch' && touches.size === 1 && zoom > 1;
+      const requestedY = y + b - gesture[1];
       x += a - gesture[0];
-      y += b - gesture[1];
+      y = requestedY;
       zoomAt((zoom * d) / gesture[2], a, b, true);
+      // Enlarged images handle touch panning themselves. Pass unused
+      // vertical movement to the document instead of trapping the swipe.
+      if (drag && !popup && Math.abs(y - requestedY) > 0.01) {
+        start = tap = null;
+        if (scrollPanel && getComputedStyle(scrollPanel).overflowY === 'auto') {
+          scrollPanel.scrollTop += y - requestedY;
+        } else {
+          window.scrollBy(0, y - requestedY);
+          // The stage moved under the finger. Rebase the next drag delta.
+          touches.set(e.pointerId, local(e));
+          gesture = points();
+          return;
+        }
+      }
       gesture = [a, b, d];
     };
     stage.onpointerup =
@@ -408,7 +424,10 @@
       'wheel',
       (e) => {
         if (!e.deltaY) return;
-        const zooming = popup || stage.classList.contains('av-wheel') || e.ctrlKey || e.metaKey;
+        // An ordinary wheel can keep reading past Fit or maximum zoom.
+        // Never let a pinch or a modifier gesture zoom the browser instead.
+        const atLimit = (zoom === 1 && e.deltaY > 0) || (zoom === 8 && e.deltaY < 0);
+        const zooming = popup || e.ctrlKey || e.metaKey || (stage.classList.contains('av-wheel') && !atLimit);
         const target = zooming ? stage : scrollPanel;
         if (!target) return;
         const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? target.clientHeight : 1;

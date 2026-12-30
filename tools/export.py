@@ -13,7 +13,7 @@ def encoded(p):
 
 
 def style(m):
-    css = (src / m[1]).read_text()
+    css = (src / m[1].partition("?")[0]).read_text()
     for name, mime in [
         ("inter.woff2", "font/woff2"),
         ("manrope.woff2", "font/woff2"),
@@ -26,7 +26,7 @@ def style(m):
 
 
 def script(m):
-    text = (src / m[1]).read_text()
+    text = (src / m[1].partition("?")[0]).read_text()
     return "<script>" + text + "</script>"
 
 

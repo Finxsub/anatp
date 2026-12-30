@@ -8,7 +8,7 @@ From the repository root, start a local server and open http://127.0.0.1:3000/.
 python3 -m http.server 3000 --bind 127.0.0.1 --directory site
 ```
 
-GitHub Pages serves the root of `gh-pages`. The README links to the current site-only branch ZIP. Release v1.0.0 is historical. Publish the tested `site/` tree to that branch after checking for remote changes. Changes to `main` alone do not update the live site.
+GitHub Pages serves the root of `gh-pages`. The README links to the current site-only branch ZIP. Release v1.0.0 is historical. Publish the tested `site/` tree to that branch after checking for remote changes. Changes to `main` alone do not update the live site. When updating the viewer, bump the version query in `site/index.html` on the changed scripts and stylesheets so previously cached assets will refresh.
 
 ## Check a change
 
@@ -22,7 +22,7 @@ python3 tools/smoke.py
 python3 tools/check_pack.py
 ```
 
-The layout test checks click-to-zoom and wheel scrolling at five split-screen sizes and one stacked phone size. It verifies that moving out of a viewer releases wheel zoom and that scrolling the text keeps the image fixed. The state test checks gallery groups, source links, notes, history, drafts and comparison controls. The smoke test covers desktop and phone layouts on the site and a fresh full HTML export.
+The layout test checks click-to-zoom and wheel scrolling at five split-screen sizes and two stacked screen sizes. It also reproduces the 688×549 Radial nerve view at 250% with wheel and touch input. It verifies that moving out of a viewer releases wheel zoom and that scrolling the text keeps the image fixed. The state test checks gallery groups, source links, notes, history, drafts and comparison controls. The smoke test covers desktop and phone layouts on the site and a fresh full HTML export.
 
 The package test compares all 543 image files, the review CSV and any included PDFs by hash. It also checks 98 chart orientations and completes 19 stations in each of the three exports. To inspect the charts visually, add `--contact-sheet ../charts.jpg` with Pillow installed. Choose a new output file.
 
