@@ -18,7 +18,7 @@ The original 227 PDF pages remain available in **Progress → College pages**, i
 
 [The gallery selections](../site/selection.js) cover all 152 topics by exact name. College always opens first. For Abducens nerve VI, the college page is clinical notes. Compiled 6 p. 17 explicitly says VI and VII are absent, so the cranial nerve illustration is under External. See [bone and muscle decisions](college-review.md) for five more topics with only college notes.
 
-The External group includes [57 static 2D plates](../site/media/MODELS.txt) and [Visible Human specimen photographs](../site/media/PHOTOS.txt). The 43 photos serve 64 topics. They are transverse sections, sometimes showing the general region. Of the 57 bone and muscle topics, 22 have approximate photo markers and 35 have regional views. Fourteen have reduced resolution leg sections. Marker placement and levels need instructor review. These photographs and illustrations are excluded from assessment.
+The External group includes [57 static 2D plates](../site/media/MODELS.txt) and [43 specimen photographs](../site/media/PHOTOS.txt) across 64 topics. The 38 Visible Human sections include regional views for orientation. Five labelled 960 × 720 photographs from Anatomist90 on Wikimedia Commons replace lower-resolution sections for 14 leg topics. The source records and licence links are in the photo credits. The viewer adds no markers. Printed labels stay visible. These materials are for study only.
 
 | Section | Decisions |
 |---|---|

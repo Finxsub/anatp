@@ -11,4 +11,4 @@ All 27 bone and 30 muscle topics retain their names, questions and original page
 
 The wrist radiograph and skull base dissection are the only direct clinical images found for these 57 topics in their assigned college pages. The upper limb nerve dissections and joint specimens show surrounding structures but do not reliably identify each muscle or bone. They were not reused as substitutes. The knee image on Compiled 7 p. 3, for instance, does not isolate the patella.
 
-Attachment markers point to one labelled site on the diagram. They do not indicate the full course or extent of the muscle. These are study aids pending instructor review. No labelled plate or attachment marker should be added to an identification question.
+Use the printed labels on each college bone plate to find the attachment. These diagrams show the attachment site only. Use the 2D illustration under External for the muscle’s course and extent. Keep labelled material out of identification questions.

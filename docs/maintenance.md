@@ -16,20 +16,25 @@ From the repository root, use Node.js for the audit and Python 3 with Playwright
 
 ```sh
 node tools/audit.cjs
+python3 tools/check_layout.py
+python3 tools/check_state.py
 python3 tools/smoke.py
 python3 tools/check_pack.py
 ```
 
-The smoke test covers desktop and mobile browsers on the site and a fresh single-file export. The package test compares all 543 gallery files (including the original 262 college images) byte for byte by hash, checks all 98 chart orientations and completes 19 stations in both offline formats. To inspect the charts visually, add `--contact-sheet ../charts.jpg` with Pillow installed. Choose a new output file.
+The layout test scrolls the text panes with the mouse wheel at five screen sizes and checks that the images stay still. The state test checks gallery groups, source links, notes, history, drafts and comparison controls. The smoke test covers desktop and phone layouts on the site and a fresh full HTML export.
+
+The package test compares all 543 image files, the review CSV and any included PDFs by hash. It also checks 98 chart orientations and completes 19 stations in each of the three exports. To inspect the charts visually, add `--contact-sheet ../charts.jpg` with Pillow installed. Choose a new output file.
 
 ## Build offline copies
 
 ```sh
 python3 tools/folder.py dist/Anatomy.zip
 python3 tools/export.py dist/Anatomy.html
+python3 tools/export.py dist/Anatomy-compact.html --compact
 ```
 
-Extract the ZIP before opening `Anatomy/index.html`. It uses less memory than the single HTML file. Both include study illustrations and college pages. The original PDFs stay in [sources](../site/sources/).
+Extract the ZIP before opening `Anatomy/index.html`. It uses less memory than the single HTML file. All three copies include the study images, all 227 rendered college pages and the review sheet. The ZIP and full HTML also include the [11 original PDFs](../site/sources/). The compact HTML skips PDF downloads and is about 116 MB compared with 247 MB for the full HTML.
 
 ## Update teaching material
 
@@ -44,4 +49,4 @@ Extract the ZIP before opening `Anatomy/index.html`. It uses less memory than th
 
 The checked-in images require no build. Regenerate the 54 focused college images with `python3 tools/figures.py` using PyMuPDF 1.26.6. To refresh the 57 static bone and muscle illustrations run `python3 tools/plates.py` with Playwright and Chromium. Only the offline rendering tool uses geometry. Never load tools/models.js in the site. For source credits and processing details see site/media/MODELS.txt and site/media/PHOTOS.txt.
 
-Study galleries use exact topic names in site/selection.js, site/plates.js and site/photos.js. Keep original college page references and source groups intact. Use labelled figures and external material for study only. Re-run all three checks after changes.
+Study galleries use exact topic names in site/selection.js, site/plates.js and site/photos.js. Keep original college page references and source groups intact. Use labelled figures and external material for study only. Re-run all five checks after changes.
