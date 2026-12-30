@@ -14,7 +14,7 @@
     `<button type="button" data-av="${id}" title="${label}" aria-label="${label}">${svg(id)}</button>`;
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
   const mounts = new WeakMap();
-  window.mountViewer = function (host, images, { practice = false } = {}) {
+  window.mountViewer = function (host, images, { practice = false, initialIndex = 0, onSelect } = {}) {
     mounts.get(host)?.destroy();
     if (!images?.length) {
       host.textContent = 'No image available';
@@ -72,6 +72,8 @@
       expand = control('expand');
     const sources = get('.av-sources');
     const zoomMenu = get('.av-zoom');
+    const floating = get('.av-float');
+    const rotate = control('rotate');
     const lastImage = new Map();
     for (const [name, indices] of groups) {
       if (!name) continue;
@@ -93,11 +95,12 @@
       sources.append(button);
     }
     const touches = new Map();
-    let index = 0,
+    let index = -1,
       zoom = 1,
       x = 0,
       y = 0,
-      turn = 0;
+      turn = 0,
+      top = 0;
     let w = 0,
       h = 0,
       image,
@@ -108,9 +111,15 @@
       frame;
     function draw(instant = false) {
       if (!image?.naturalWidth || !stage.clientWidth) return;
-      const bw = stage.clientWidth,
-        bh = stage.clientHeight;
+      const bw = stage.clientWidth;
       const odd = turn % 2;
+      // Reserve space only if the floating toolbar would obscure the image.
+      const aspect = odd ? image.naturalHeight / image.naturalWidth : image.naturalWidth / image.naturalHeight;
+      top = popup && floating.offsetWidth && (bw - stage.clientHeight * aspect) / 2 < bw - floating.offsetLeft
+        ? floating.offsetTop + floating.offsetHeight + 4
+        : 0;
+      const bh = stage.clientHeight - top;
+      if (bh <= 0) return;
       const ratio = Math.min((odd ? bh : bw) / image.naturalWidth, (odd ? bw : bh) / image.naturalHeight);
       // Keep the same point under the centre on resize, expansion and rotation.
       if (w && h) {
@@ -128,14 +137,14 @@
       Object.assign(plane.style, {
         width: w + 'px',
         height: h + 'px',
-        transform: `translate(-50%,-50%) translate(${x}px,${y}px) rotate(${turn * 90}deg) scale(${zoom})`,
+        transform: `translate(-50%,-50%) translate(${x}px,${y + top / 2}px) rotate(${turn * 90}deg) scale(${zoom})`,
       });
-      plane.style.setProperty('--av-inverse', `rotate(${-turn * 90}deg) scale(${1 / zoom})`);
       const percent = String(Math.round(zoom * 100));
-      const fitted = zoom === 1 && turn === (images[index].quarterTurns || 0);
+      const fitted = zoom === 1 && (turn - (images[index].quarterTurns || 0)) % 4 === 0;
       zoomMenu.value = fitted ? 'reset' : percent;
       if (!zoomMenu.value) {
-        zoomMenu.lastElementChild.textContent = percent + '%';
+        const custom = zoomMenu.lastElementChild;
+        if (custom.textContent !== percent + '%') custom.textContent = percent + '%';
         zoomMenu.value = 'custom';
       }
     }
@@ -155,6 +164,7 @@
     function select(n) {
       w = h = 0;
       tap = null;
+      const previous = index;
       index = (n + images.length) % images.length;
       const item = images[index];
       const group = item.group || '';
@@ -168,6 +178,9 @@
       turn = item.quarterTurns || 0;
       x = y = 0;
       zoom = 1;
+      zoomMenu.value = 'reset';
+      zoomMenu.disabled = rotate.disabled = true;
+      stage.classList.remove('av-enlarged');
       plane.replaceChildren();
       plane.hidden = true;
       message.textContent = 'Loading…';
@@ -177,6 +190,7 @@
       image.onload = (event) => {
         if (event.target !== image) return;
         message.textContent = '';
+        zoomMenu.disabled = rotate.disabled = false;
         plane.hidden = false;
         draw(true);
       };
@@ -185,14 +199,6 @@
       };
       plane.append(image);
       image.src = item.src;
-      if (practice && item.target) {
-        const [a, b] = item.target;
-        const target = document.createElement('span');
-        target.className = 'av-target';
-        target.style.left = a + '%';
-        target.style.top = b + '%';
-        plane.append(target);
-      }
       if (credit) {
         credit.replaceChildren();
         const caption = document.createElement('span');
@@ -223,6 +229,7 @@
         });
         centerThumbnail();
       }
+      if (previous !== index) onSelect?.(index);
     }
     function centerThumbnail() {
       const current = strip.children[index];
@@ -295,7 +302,7 @@
         zoom = scale < 1.001 ? 1 : Math.min(scale, 8);
         x = 0;
         // Begin at the top of tall lecture pages, ready to read down.
-        y = Math.max(0, ((turn % 2 ? w : h) * zoom - stage.clientHeight) / 2);
+        y = Math.max(0, ((turn % 2 ? w : h) * zoom - stage.clientHeight + top) / 2);
         draw();
       },
       reset,
@@ -334,7 +341,7 @@
     // Pointer coordinates are relative to the centre of the viewport.
     function local(e) {
       const rect = stage.getBoundingClientRect();
-      return [e.clientX - rect.left - rect.width / 2, e.clientY - rect.top - rect.height / 2];
+      return [e.clientX - rect.left - rect.width / 2, e.clientY - rect.top - (rect.height + top) / 2];
     }
     function points() {
       const [a, b] = touches.values();
@@ -342,7 +349,7 @@
       return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.max(1, Math.hypot(a[0] - b[0], a[1] - b[1]))];
     }
     stage.onpointerdown = (e) => {
-      if (e.button !== 0 || (e.target.closest('button') && !touches.size)) return;
+      if (e.button !== 0) return;
       if (touches.size) tap = null;
       stage.focus({ preventScroll: true });
       stage.setPointerCapture(e.pointerId);
@@ -351,7 +358,7 @@
       start = touches.size === 1 ? [...gesture, Date.now()] : null;
     };
     stage.onpointermove = (e) => {
-      if (!touches.has(e.pointerId)) return;
+      if (!touches.has(e.pointerId) || !image.naturalWidth) return;
       touches.set(e.pointerId, local(e));
       const [a, b, d] = points();
       x += a - gesture[0];
@@ -372,7 +379,7 @@
             const [a, b] = local(e),
               dx = a - start[0],
               dy = b - start[1];
-            if (Math.hypot(dx, dy) < 7) {
+            if (Math.hypot(dx, dy) < 7 && image.naturalWidth) {
               if (tap && Date.now() - tap[2] < 380 && Math.hypot(a - tap[0], b - tap[1]) < 30) {
                 zoomAt(zoom === 1 ? 2.5 : 1, a, b);
                 tap = null;
@@ -390,7 +397,7 @@
     stage.addEventListener(
       'wheel',
       (e) => {
-        if (!popup && !e.ctrlKey && !e.metaKey) return;
+        if (!image.naturalWidth || (!popup && !e.ctrlKey && !e.metaKey)) return;
         e.preventDefault();
         zoomAt(zoom * Math.exp(-clamp(e.deltaY, -120, 120) * 0.003), ...local(e), true);
       },
@@ -405,8 +412,9 @@
       if (popup && key === 'h') {
         if (el.classList.contains('av-focus')) actions.restore();
         else actions.hide();
-      } else if (cmd) actions[cmd]();
-      else if (zoom > 1 && ['arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(key)) {
+      } else if (cmd && (cmd === 'expand' || image.naturalWidth)) {
+        if (!e.repeat || cmd === 'plus' || cmd === 'minus') actions[cmd]();
+      } else if (zoom > 1 && ['arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(key)) {
         const step = e.shiftKey ? 160 : 46;
         if (key === 'arrowup') y += step;
         if (key === 'arrowdown') y -= step;
@@ -439,7 +447,7 @@
       },
     };
     mounts.set(host, api);
-    select(0);
+    select(Number.isInteger(initialIndex) && images[initialIndex] ? initialIndex : 0);
     return api;
   };
 })();

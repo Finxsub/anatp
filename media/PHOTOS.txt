@@ -8,17 +8,31 @@ photos/f-photo-*.webp are selected axial cryosection photographs distributed
 by Anatomy Studio (cropped, flipped to radiological orientation, resized,
 background removed and compressed). Upstream filenames are unchanged.
 https://github.com/anaba5is/anatomy-studio/tree/b5cb951573f5297adf17aeb759814ad8765ce172/public/sections
-The optional markers approximate locations using the draft section maps
+Section selection used the upstream draft anatomical maps
 (BoneHub CC BY 4.0 and TotalSegmentator, details and credits below).
 https://github.com/anaba5is/anatomy-studio/blob/b5cb951573f5297adf17aeb759814ad8765ce172/public/ATTRIBUTION.md
 https://creativecommons.org/licenses/by/4.0/
 Anatomical levels follow this donor's numbering. There are six lumbar-type
 vertebrae. Freezing and registration can shift locations. No expert review.
 
-photos/leg-*.webp are reduced photographic sections from VisibleHuman:
-https://github.com/snovakow/VisibleHuman/tree/5ba1deeff2b595dfa73ea71cc6428a74d5c5020f/public/volume
-Each number is the zero-based layer in female-4mm.bin. RGB data were decoded,
-flipped vertically to place anterior at the top, cropped to (13,6,123,69)
-and enlarged eightfold using bicubic interpolation. Detail is limited by
-the 4 mm sampling. These images show the region, not individual labels.
+Labelled lower limb specimens · Anatomist90, Wikimedia Commons
+CC BY-SA 3.0 · https://creativecommons.org/licenses/by-sa/3.0/
+These photographs retain the printed annotations and collection credits.
+The .orig.jpg files were distributed by Active Transport, MSK Practical:
+https://github.com/zbenja168/msk-practical/tree/59ad74ba79f39952f0d0a7f109cbbb4cb4e23940/img
+The source file and licence for each are recorded in that revision's
+credits.html and data/bank.json. Each 960 × 720 photo was re-encoded
+to lossless WebP with no other edits and is shared under CC BY-SA 3.0.
+
+tibia-fibula.webp · 03cbb97efa.orig.jpg
+https://commons.wikimedia.org/wiki/File:Slide16C.JPG
+patella.webp · fae03d0366.orig.jpg
+https://commons.wikimedia.org/wiki/File:Slide14AA.JPG
+anterior-thigh.webp · 81d5c5b13b.orig.jpg
+https://commons.wikimedia.org/wiki/File:Slide10WWWW.JPG
+thigh-section.webp · 1168dea0e4.orig.jpg
+https://commons.wikimedia.org/wiki/File:Slide11C.JPG
+calf.webp · 03a923b6cb.orig.jpg
+https://commons.wikimedia.org/wiki/File:Gastrocnemius_muscle_1.jpg
+
 For education only. Not for diagnosis or assessment.

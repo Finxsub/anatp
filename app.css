@@ -279,11 +279,24 @@ textarea:focus {
   align-items: center;
   gap: 10px;
 }
+.citations { flex-wrap: wrap; gap: 4px 12px; }
+.citations button {
+  color: var(--accent);
+  padding: 6px 0;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: #69ebc355;
+  text-underline-offset: 3px;
+}
+.citations button:hover { text-decoration-color: currentColor; }
+.document-tools .page-picker { flex: 0 0 142px; }
 .document-tools select {
-  flex: 1 1 260px;
+  flex: 1 1 160px;
   min-width: 0;
 }
 @media (max-width: 600px) {
+  .document-tools .page-picker { flex-basis: 128px; }
+  .document-tools select { flex-basis: 130px; padding-inline: 6px; }
   .document-tools .btn {
     flex: 1;
     padding-inline: 8px;
@@ -360,7 +373,19 @@ html, aside, dialog, textarea, .av-credit {
 /* Keep the image and study text in independent panes. The title may wrap,
    so let flexbox measure it before assigning the remaining viewport height. */
 .station.exam { margin: 0; padding: 0; }
-@media (min-width: 981px) and (min-height: 540px) {
+@media (min-width: 756px) and (max-width: 980px) and (min-height: 540px) {
+  .study, .studying .station.exam {
+    grid-template-columns: minmax(0, 1.45fr) minmax(300px, 1fr);
+    gap: 12px;
+  }
+  .study > .box, .station.exam > .box { padding: 16px; }
+}
+@media (max-width: 755px) {
+  .studying #pages > .av > .av-stage {
+    height: max(250px, calc(100dvh - 452px - env(safe-area-inset-bottom)));
+  }
+}
+@media (min-width: 756px) and (min-height: 540px) {
   .studying main:has(> :is(.study, .station, .twins, #pages)) {
     display: flex;
     flex-direction: column;
@@ -413,11 +438,13 @@ html, aside, dialog, textarea, .av-credit {
     flex: 1;
   }
 }
-@media (min-width: 981px) and (min-height: 540px) and (max-height: 760px) {
+@media (min-width: 756px) and (min-height: 540px) and (max-height: 760px) {
   .twins > div { grid-template-rows: auto minmax(0, 1fr) 18dvh; gap: 6px; }
   .twins > div > select { padding-block: 6px; }
   .twins > div > div > .av .av-credit { padding-block: 4px; }
   .twins > div > div > .av .av-strip { padding-block: 3px; }
   .twins > div > div > .av .av-strip button { height: 36px; }
+  .studying main:has(.twins) { padding-block: 6px; }
+  .studying main:has(.twins) .screenTitle { padding-bottom: 6px; }
   .studying main:has(.twins) .kicker { display: none; }
 }
