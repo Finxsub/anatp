@@ -84,6 +84,10 @@
   height: clamp(285px, 98cqw, 65dvh);
 }
 .av-practice .av-stage { height: clamp(250px, 95cqw, 62dvh); }
+.av-stage.av-wheel {
+  outline: 2px solid var(--mint);
+  outline-offset: -2px;
+}
 .av-enlarged, .av-dialog .av-stage { touch-action: none; }
 .av-enlarged {
   cursor: grab;
