@@ -14,14 +14,66 @@ def check_scroll(page, viewer, panel):
     assert box.evaluate("e => e.scrollHeight > e.clientHeight"), panel
     before = stage.bounding_box()
     assert before["height"] > 120 and before["y"] + before["height"] <= page.viewport_size["height"]
+    zoom = page.locator(viewer + " .av-zoom option:checked")
+    stage.click()
+    page.mouse.wheel(0, -120)
+    expect(zoom).to_have_text("143%")
+    expect(box).to_have_js_property("scrollTop", 0)
+    # Moving out of a clicked image should restore regular scrolling without
+    # clicking the notes, even when the image still has keyboard focus.
     page.mouse.move(rect["x"] + 20, rect["y"] + 40)
     page.mouse.wheel(0, 1600)
     page.wait_for_function("s => document.querySelector(s).scrollTop > 0", arg=panel)
     page.mouse.wheel(0, 1000)
     page.wait_for_function("s => { const e=document.querySelector(s); return e.scrollTop + e.clientHeight >= e.scrollHeight - 1; }", arg=panel)
+    bottom = box.evaluate("e => e.scrollTop")
+    stage.hover()
+    page.mouse.wheel(0, -80)
+    page.wait_for_function("([s, y]) => document.querySelector(s).scrollTop < y", arg=[panel, bottom])
+    expect(zoom).to_have_text("143%")
     assert page.evaluate("window.scrollY") == 0, panel
     assert stage.bounding_box() == before, viewer
     assert page.locator(viewer + " .av-pin, " + viewer + " .av-overlay, " + viewer + " .av-target").count() == 0
+
+
+def check_stacked_scroll(browser, url):
+    page = browser.new_page(viewport={"width": 390, "height": 844}, reduced_motion="reduce")
+    page.set_default_timeout(5000)
+    page.goto(url)
+    page.evaluate("inspect(topics.find(t => t.name.startsWith('Cord tracts')).id)")
+    stage = page.locator("#primary .av-stage")
+    zoom = page.locator("#primary .av-zoom option:checked")
+    expect(stage.locator("img")).to_be_visible()
+    stage.click()
+    start = page.evaluate("scrollY")
+    page.mouse.wheel(0, -120)
+    expect(zoom).to_have_text("143%")
+    page.mouse.wheel(0, 120)
+    expect(zoom).to_have_text("Fit")
+    assert page.evaluate("scrollY") == start
+    # Move to the header then back, keeping focus on the viewer.
+    page.mouse.move(10, 10)
+    stage.hover()
+    page.mouse.wheel(0, 90)
+    page.wait_for_function("y => scrollY > y", arg=start)
+    expect(zoom).to_have_text("Fit")
+    stage.click()
+    page.mouse.wheel(0, -120)
+    expect(zoom).to_have_text("143%")
+    page.keyboard.press("Escape")
+    start = page.evaluate("scrollY")
+    page.mouse.wheel(0, 80)
+    page.wait_for_function("y => scrollY > y", arg=start)
+    expect(zoom).to_have_text("143%")
+    page.keyboard.press("f")
+    expanded = page.locator(".av-dialog[open] .av-stage")
+    expanded.hover()
+    page.mouse.wheel(0, -120)
+    expect(zoom).to_have_text("205%")
+    page.keyboard.press("Escape")
+    expect(expanded).to_have_count(0)
+    page.close()
+    print("PASS embedded wheel zoom, page scrolling and expanded zoom at 390×844")
 
 
 def check_layout(browser, url, width, height):
@@ -57,6 +109,7 @@ def check_layout(browser, url, width, height):
 if __name__ == "__main__":
     with serve(Path(__file__).resolve().parents[1] / "site") as url, sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=shutil.which("chromium"))
+        check_stacked_scroll(browser, url)
         for width, height in [(756, 540), (820, 600), (981, 540), (1024, 600), (1280, 720)]:
             check_layout(browser, url, width, height)
         browser.close()

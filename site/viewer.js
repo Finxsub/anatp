@@ -14,7 +14,7 @@
     `<button type="button" data-av="${id}" title="${label}" aria-label="${label}">${svg(id)}</button>`;
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
   const mounts = new WeakMap();
-  window.mountViewer = function (host, images, { practice = false, initialIndex = 0, onSelect } = {}) {
+  window.mountViewer = function (host, images, { practice = false, initialIndex = 0, onSelect, scrollPanel } = {}) {
     mounts.get(host)?.destroy();
     if (!images?.length) {
       host.textContent = 'No image available';
@@ -44,7 +44,7 @@
         ${tool('rotate', 'Rotate right (R)')}<button type="button" data-av="hide">Hide controls</button>${tool('expand', 'Expand image (F)')}
       </div>
       </div>
-      <div class="av-stage" tabindex="0" role="group" aria-label="Image. Double tap or press plus to zoom. W fits the width. Drag or use arrow keys to pan when zoomed. Swipe or use left and right at original size to change views. Press 0 to reset.">
+      <div class="av-stage" tabindex="0" role="group" aria-label="Image. Click to zoom with the wheel until the pointer leaves. Double tap or press plus to zoom. W fits the width. Drag or use arrow keys to pan when zoomed. Swipe or use left and right at original size to change views. Press 0 to reset.">
         <div class="av-plane"></div>
         <span class="av-message" role="status"></span>
       </div>
@@ -161,7 +161,15 @@
       zoom = next;
       draw(instant);
     }
+    // Wheel activation is local to the image under the pointer. Keyboard
+    // focus can remain on the stage even after the pointer leaves it.
+    function releaseWheel() {
+      stage.classList.remove('av-wheel');
+    }
+    stage.addEventListener('pointerleave', releaseWheel);
+    stage.addEventListener('blur', releaseWheel);
     function select(n) {
+      releaseWheel();
       w = h = 0;
       tap = null;
       const previous = index;
@@ -238,6 +246,7 @@
       }
     }
     function fullscreen() {
+      releaseWheel();
       if (popup) {
         popup.close();
         return;
@@ -352,6 +361,7 @@
       if (e.button !== 0) return;
       if (touches.size) tap = null;
       stage.focus({ preventScroll: true });
+      if (!popup && e.pointerType === 'mouse') stage.classList.add('av-wheel');
       stage.setPointerCapture(e.pointerId);
       touches.set(e.pointerId, local(e));
       gesture = points();
@@ -397,9 +407,23 @@
     stage.addEventListener(
       'wheel',
       (e) => {
-        if (!image.naturalWidth || (!popup && !e.ctrlKey && !e.metaKey)) return;
+        if (!e.deltaY) return;
+        const zooming = popup || stage.classList.contains('av-wheel') || e.ctrlKey || e.metaKey;
+        const target = zooming ? stage : scrollPanel;
+        if (!target) return;
+        const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? target.clientHeight : 1;
+        if (!zooming) {
+          // Only split layouts have a separate scrolling answer pane.
+          // Leave stacked pages and horizontal gestures to the browser.
+          if (!e.shiftKey && Math.abs(e.deltaY) > Math.abs(e.deltaX) && getComputedStyle(target).overflowY === 'auto')
+            target.scrollTop += e.deltaY * unit;
+          return;
+        }
+        if (!image.naturalWidth) return;
         e.preventDefault();
-        zoomAt(zoom * Math.exp(-clamp(e.deltaY, -120, 120) * 0.003), ...local(e), true);
+        tap = null;
+        const delta = clamp(e.deltaY * unit, -120, 120);
+        zoomAt(zoom * Math.exp(-delta * 0.003), ...local(e), true);
       },
       { passive: false },
     );
@@ -424,6 +448,7 @@
       } else if (images.length > 1 && (key === 'arrowleft' || key === 'arrowright'))
         move(key === 'arrowleft' ? -1 : 1);
       else if (popup && key === 'escape') popup.close();
+      else if (key === 'escape' && stage.classList.contains('av-wheel')) releaseWheel();
       else return;
       e.stopPropagation();
       e.preventDefault();

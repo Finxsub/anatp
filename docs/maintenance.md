@@ -22,7 +22,7 @@ python3 tools/smoke.py
 python3 tools/check_pack.py
 ```
 
-The layout test scrolls the text panes with the mouse wheel at five screen sizes and checks that the images stay still. The state test checks gallery groups, source links, notes, history, drafts and comparison controls. The smoke test covers desktop and phone layouts on the site and a fresh full HTML export.
+The layout test checks click-to-zoom and wheel scrolling at five split-screen sizes and one stacked phone size. It verifies that moving out of a viewer releases wheel zoom and that scrolling the text keeps the image fixed. The state test checks gallery groups, source links, notes, history, drafts and comparison controls. The smoke test covers desktop and phone layouts on the site and a fresh full HTML export.
 
 The package test compares all 543 image files, the review CSV and any included PDFs by hash. It also checks 98 chart orientations and completes 19 stations in each of the three exports. To inspect the charts visually, add `--contact-sheet ../charts.jpg` with Pillow installed. Choose a new output file.
 

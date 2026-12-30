@@ -225,10 +225,12 @@ function persist() {
 let viewers = [];
 function viewer(id, images, options = {}, slot = viewers.length) {
   if (!images.length) return;
+  const host = $('#' + id);
+  const scrollPanel = host.closest('.study, .station, .twins > div')?.querySelector(':scope > .box');
   const mount = mountViewer(
-    $('#' + id),
+    host,
     images.map((im) => ({ ...im, src: media(im.src) })),
-    options,
+    { ...options, scrollPanel },
   );
   viewers[slot] = mount;
 }
