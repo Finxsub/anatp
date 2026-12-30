@@ -5,7 +5,7 @@ import re
 
 from pack import SITE as src, inputs
 
-output, files = inputs(__doc__)
+output, files = inputs(__doc__, html=True)
 
 
 def encoded(p):
@@ -53,6 +53,8 @@ window.getMedia=path=>{
  return embedded.get(path);
 }
 </script>"""
+if not any(name.endswith(".pdf") for name in files):
+    loader = loader.replace("<script>", "<script>window.atlasCompact = true;")
 credits = "\n".join(
     p.read_text()
     for p in [*sorted((src / "media").glob("*.txt")), src / "refs/CREDITS.md"]

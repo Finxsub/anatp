@@ -198,7 +198,7 @@ const validId = (id) => Number.isInteger(id) && !!topics[id];
 for (const name of ['saved', 'seen']) {
   state[name] = Array.isArray(state[name]) ? [...new Set(state[name].filter(validId))] : [];
 }
-for (const name of ['notes', 'grade', 'scroll', 'drafts']) {
+for (const name of ['notes', 'grade', 'scroll', 'drafts', 'pageByBook']) {
   if (!state[name] || typeof state[name] !== 'object' || Array.isArray(state[name])) state[name] = {};
 }
 if (!Number.isInteger(state.tab) || !tabs[state.tab]) state.tab = 0;
@@ -223,12 +223,12 @@ function persist() {
   }
 }
 let viewers = [];
-function viewer(id, images, practice = false, slot = viewers.length) {
+function viewer(id, images, options = {}, slot = viewers.length) {
   if (!images.length) return;
   const mount = mountViewer(
     $('#' + id),
     images.map((im) => ({ ...im, src: media(im.src) })),
-    { practice },
+    options,
   );
   viewers[slot] = mount;
 }
@@ -315,6 +315,15 @@ function inspect(i) {
     true,
   );
 }
+function pageLinks(t) {
+  // A focused figure may come from another document, e.g. a muscle attachment.
+  const pages = new Set([imageSelection[t.name]?.page, ...t.pages].filter(Boolean));
+  return `<div class="source citations">${icon('file-text', 15)}${[...pages].map(key => {
+    const [doc, page] = key.split('-').map(Number);
+    return `<button onclick="openPage(${doc + 1}, ${page})">${cite(key)}</button>`;
+  }).join('')}</div>`;
+}
+
 function detail() {
   const t = topics[state.detail],
     id = t.id;
@@ -327,7 +336,7 @@ function detail() {
  <section class="box study-notes"><div class="split"><div class="kicker">${t.studyOnly ? 'Study only' : 'Key points'}</div>
  <button class="toggle" aria-pressed="${!!state.recall}" onclick="toggleRecall(this)">Recall mode<i></i></button></div>
  <div id="study-answers">${answers(t, state.recall)}</div>
- <div class="source">${icon('file-text', 15)}${t.pages.map(cite).join(' · ')}</div>
+ ${pageLinks(t)}
  <div class="rule"></div><label for="note">My notes</label><textarea id="note" placeholder="Add a memory cue…" oninput="state.notes[${id}]=this.value;persist()"></textarea></section></div>`;
   $('#note').value = state.notes[id] ?? '';
   viewer('primary', t.images);
@@ -387,7 +396,7 @@ function changeComparison(k, id) {
   const pane = $('#view' + k).parentElement;
   viewers[k].destroy();
   pane.innerHTML = comparisonPane(k);
-  viewer('view' + k, topics[id].images, false, k);
+  viewer('view' + k, topics[id].images, {}, k);
   for (const option of $('#view' + (1 - k)).parentElement.querySelectorAll(':scope > select option'))
     option.disabled = +option.value === id;
   pane.querySelector(':scope > select').focus({ preventScroll: true });
@@ -512,7 +521,7 @@ function practice() {
  <div class="barline"><div style="width:${((n + 1) / queue.length) * 100}%"></div></div></div>
  <section class="box" id="model"></section></div>`;
   drawPracticeAnswers(t);
-  if (t.exam) viewer('test', [t.exam], true);
+  if (t.exam) viewer('test', [t.exam], { practice: true });
 }
 function drawPracticeAnswers(t) {
   $('#model').innerHTML = state.run.shown
@@ -548,7 +557,7 @@ function reveal(shown) {
   rememberLocation();
   persist();
   $('#model').scrollTop = 0;
-  if (innerWidth < 981 || innerHeight < 540) $('#model').scrollIntoView({ block: 'start' });
+  if (innerWidth < 756 || innerHeight < 540) $('#model').scrollIntoView({ block: 'start' });
 }
 function ask(id) {
   go({ tab: 3, viva: id, q: 0, answer: false }, true);
@@ -563,7 +572,7 @@ function viva() {
     ) +
     `<div class="study"><div id="oral" class="sticky"></div><div class="box">
  <div class="split"><div class="kicker">Topic · ${esc(t.group)}</div>${bookmark(t.id)}</div>
- <h2>${esc(t.name)}</h2><div id="chain"></div>${reviewNote(t)}<p class="source">Viva prompts are for revision. Check answers with your instructor.</p><div class="source">${t.pages.map(cite).join(' · ')}</div></div></div>`;
+ <h2>${esc(t.name)}</h2><div id="chain"></div>${reviewNote(t)}<p class="source">Viva prompts are for revision. Check answers with your instructor.</p>${pageLinks(t)}</div></div>`;
   viewer('oral', t.images);
   drawChain(false);
 }
@@ -594,17 +603,35 @@ function downloadSource(name) {
   link.remove();
 }
 
+function openPage(book, page) {
+  state.pageByBook[book] = page;
+  go({ tab: 5, book }, true);
+}
+
 function browse() {
   const book = state.book || 1;
+  const total = counts[book - 1];
+  const saved = state.pageByBook[book];
+  const initialIndex = Number.isInteger(saved) && saved >= 1 && saved <= total ? saved - 1 : 0;
   main.innerHTML =
     header('College pages', '11 documents · 227 pages', btn('Progress', 'go({book:null})', 'arrow-left')) +
     `<div class="document-tools"><select aria-label="Document" onchange="go({book:+this.value})">${counts.map((n, i) => `<option value="${i + 1}" ${i === book - 1 ? 'selected' : ''}>${cite(i + '-1').split(' · ')[0]} · ${n} pages</option>`).join('')}</select>
- ${btn('Download PDF', 'downloadSource(documents[' + (book - 1) + '])', 'file-text')}
+ <select class="page-picker" aria-label="Page number" onchange="viewers[0].select(this.selectedIndex)">
+ ${Array.from({ length: total }, (_, i) => `<option>Page ${i + 1} of ${total}</option>`).join('')}</select>
+ ${window.atlasCompact ? '' : btn('Download PDF', 'downloadSource(documents[' + (book - 1) + '])', 'file-text')}
  ${btn('Review sheet', "downloadSource('instructor-review.csv')", 'file-text')}</div>
  <div id="pages"></div>`;
   viewer(
     'pages',
-    Array.from({ length: counts[book - 1] }, (_, i) => college(book - 1 + '-' + (i + 1))),
+    Array.from({ length: total }, (_, i) => college(book - 1 + '-' + (i + 1))),
+    {
+      initialIndex,
+      onSelect(index) {
+        $('.page-picker').selectedIndex = index;
+        state.pageByBook[book] = index + 1;
+        persist();
+      },
+    },
   );
 }
 function progress() {
@@ -612,7 +639,7 @@ function progress() {
   const external = new Set(topics.flatMap((t) => t.images.filter((im) => im.group === 'External').map((im) => im.src)));
   const got = topics.filter((t) => state.grade[t.id] === 'got').length;
   main.innerHTML =
-    header('Progress', 'On this device', btn('College pages', 'go({book:2})', 'book-open')) +
+    header('Progress', 'On this device', btn('College pages', 'go({book:2},true)', 'book-open')) +
     `<div class="pair"><div class="box"><div class="kicker">Topics opened</div><div class="count">${state.seen.length} <small>of ${topics.length}</small></div>
  <div class="barline"><div style="width:${(state.seen.length / topics.length) * 100}%"></div></div>
  ${chapters.map(([name, symbol, m], i) => `<button class="split record full" onclick="chapter(${i})"><span class="row">${icon(symbol, 17)}${name}</span><small>${byChapter(i).filter((t) => state.seen.includes(t.id)).length} / ${byChapter(i).length} · ${m} marks</small></button>`).join('')}</div>

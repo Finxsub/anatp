@@ -21,7 +21,7 @@ def check_scroll(page, viewer, panel):
     page.wait_for_function("s => { const e=document.querySelector(s); return e.scrollTop + e.clientHeight >= e.scrollHeight - 1; }", arg=panel)
     assert page.evaluate("window.scrollY") == 0, panel
     assert stage.bounding_box() == before, viewer
-    assert page.locator(viewer + " .av-pin, " + viewer + " .av-overlay").count() == 0
+    assert page.locator(viewer + " .av-pin, " + viewer + " .av-overlay, " + viewer + " .av-target").count() == 0
 
 
 def check_layout(browser, url, width, height):
@@ -57,6 +57,6 @@ def check_layout(browser, url, width, height):
 if __name__ == "__main__":
     with serve(Path(__file__).resolve().parents[1] / "site") as url, sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=shutil.which("chromium"))
-        for width, height in [(1024, 600), (1280, 720)]:
+        for width, height in [(756, 540), (820, 600), (981, 540), (1024, 600), (1280, 720)]:
             check_layout(browser, url, width, height)
         browser.close()

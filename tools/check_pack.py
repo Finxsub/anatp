@@ -1,4 +1,4 @@
-"""Check both full exports locally with Playwright and Chromium.
+"""Check full and compact exports locally with Playwright and Chromium.
 
 python3 -B tools/check_pack.py --fixtures
 python3 -B tools/check_pack.py --college site/college --contact-sheet ../charts.jpg
@@ -81,9 +81,11 @@ def contact_sheet(pack, output):
         sheet.save(file, format="JPEG", quality=92)
 
 
-def check_charts(page):
+def check_charts(page, compact):
     page.locator("nav").get_by_text("Progress", exact=True).click()
     page.get_by_role("button", name="College pages").click()
+    expect(page.get_by_role("button", name="Download PDF")).to_have_count(0 if compact else 1)
+    expect(page.get_by_role("button", name="Review sheet")).to_be_visible()
     thumbs = page.locator("#pages .av-strip button")
     plane = page.locator("#pages .av-plane")
 
@@ -158,7 +160,8 @@ def main():
                 if file.suffix in {".jpg", ".webp", ".pdf", ".csv"}:
                     hashes[folder + "/" + file.name] = sha256(file.read_bytes()).hexdigest()
 
-        def exercise(page):
+        def exercise(page, compact=False):
+            expected = {k: v for k, v in hashes.items() if not (compact and k.endswith(".pdf"))}
             page.evaluate(
                 """async hashes => {
                 for (const [name, expected] of Object.entries(hashes)) {
@@ -168,12 +171,12 @@ def main():
                     if (hex !== expected) throw Error('Mismatched file: ' + name);
                 }
             }""",
-                hashes,
+                expected,
             )
-            check_charts(page)
+            check_charts(page, compact)
             check_exam(page)
             print(
-                f"Verified {len(hashes)} files, {len(ANGLES)} chart rotations and 19 stations.",
+                f"Verified {len(expected)} files, {len(ANGLES)} chart rotations and 19 stations.",
                 flush=True,
             )
 
@@ -187,6 +190,12 @@ def main():
                 [sys.executable, "-B", TOOLS / script, path, "--college", pack],
                 check=True,
             )
+        compact = site / "compact.html"
+        subprocess.run(
+            [sys.executable, "-B", TOOLS / "export.py", compact, "--college", pack, "--compact"],
+            check=True,
+        )
+        assert compact.stat().st_size < (site / "index.html").stat().st_size
         with ZipFile(work / "pack.zip") as archive:
             archive.extractall(site)
         with serve(site) as url, sync_playwright() as p:
@@ -198,6 +207,13 @@ def main():
                 mobile=True,
                 standalone=False,
                 exercise=exercise,
+            )
+            check(
+                browser,
+                url + "compact.html",
+                mobile=True,
+                standalone=True,
+                exercise=lambda page: exercise(page, compact=True),
             )
             browser.close()
         if args.contact_sheet:
