@@ -1,6 +1,6 @@
 # Resume the anatomy atlas
 
-Start from `main` in Finxsub/anatp. The current site source is [4c92a2b](https://github.com/Finxsub/anatp/commit/4c92a2b). The matching [Pages commit](https://github.com/Finxsub/anatp/commit/e6031e01875bd3529dc2589763d54c76ec01568b) contains only the contents of `site/`. Keep `atlas-2d` up to date with checkpoints. Before publishing, check the remote heads and compare the Pages tree with `HEAD:site`. Update this file after each release.
+Start from `main` in Finxsub/anatp. The current site source is [e424538](https://github.com/Finxsub/anatp/commit/e424538). The matching [Pages commit](https://github.com/Finxsub/anatp/commit/4f06c8ff4a3412422e7b3b92c306e0c5fff84c26) contains only the contents of `site/`. Keep `atlas-2d` up to date with checkpoints. Before publishing, check the remote heads and compare the Pages tree with `HEAD:site`. Update this file after each release.
 
 ## Preserve these choices
 
@@ -8,7 +8,11 @@ Start from `main` in Finxsub/anatp. The current site source is [4c92a2b](https:/
 - Open College first. Keep External separate across the atlas, Viva and both comparison panes. Practice uses college material or text recall. The 57 bone and muscle topics have static 2D plates and specimen photos. Keep the viewer free of interactive markers and 3D assets.
 - The college collection contains 11 PDFs, 227 rendered pages, 54 focused panels, 32 microscope fields and three specimen crops. For gaps, see [college review](college-review.md) and [image audit](image-audit.md). Five bone and muscle topics and Abducens VI have only notes in their college material.
 
-## Wheel zoom checkpoint
+## Scroll and zoom checkpoint
+
+- The 688×549 Radial nerve view at 250% exposed a touch trap. Swiping beyond the image could never reach the document. The viewer now passes unused vertical touch movement into the page or adjacent notes. At Fit, scrolling down continues reading. At maximum zoom, scrolling up moves back through the page. Expanded images still isolate gestures.
+- The browser report showed an older viewer label. The [refreshed site](https://finxsub.github.io/anatp/?v=wheel-2) uses versioned viewer scripts and styles. Bump their version when making future viewer releases. The single-file exporter strips the query string when reading the files from disk.
+- The Chromium layout test recreates the reported Radial nerve viewport with a 1.5 device scale factor, double-tap zoom, one-finger swipes and wheel events. Keep this test alongside the phone and split-layout checks.
 
 - Click the embedded image to enable wheel zoom at the pointer. A mint outline shows activation. Leaving the stage, losing focus or pressing Escape releases the wheel. Moving back over the image leaves zoom inactive until another click. Expanded images and Ctrl/Command wheel gestures still zoom immediately.
 - On a split screen the inactive image passes vertical wheel movement to its own study notes. Stacked layouts use normal document scrolling. Keep the listener on the image stage. Keyboard focus alone must never lock the wheel.
@@ -23,7 +27,7 @@ Start from `main` in Finxsub/anatp. The current site source is [4c92a2b](https:/
 
 ## Verification and follow-up
 
-GitHub Pages reported a successful build for `e6031e0`. The fetched Pages tree matched the tested site exactly. All five checks in [maintenance](maintenance.md) passed on 4c92a2b. Run them from the checkout root. The cloud startup draft also lists them. The checks cover 839 gallery entries (415 College and 424 External), notes and history, drafts and comparisons, independent wheel scrolling at five screen sizes, desktop and phone workflows, and the full HTML, compact HTML and extracted ZIP. Hash checks passed for 555 files in each full package and 544 in the compact HTML. Each passed 98 chart rotations and 19 stations.
+GitHub Pages reported a successful build for `4f06c8f`. The fetched Pages tree matched the tested site exactly. All five checks in [maintenance](maintenance.md) passed on e424538. Run them from the checkout root. The cloud startup draft also lists them. The checks cover 839 gallery entries (415 College and 424 External), notes and history, drafts and comparisons, independent wheel scrolling at five screen sizes, desktop and phone workflows, and the full HTML, compact HTML and extracted ZIP. Hash checks passed for 555 files in each full package and 544 in the compact HTML. Each passed 98 chart rotations and 19 stations.
 
 1. Check the [published site](https://finxsub.github.io/anatp/) from an unrestricted network, especially pinch zoom, the phone keyboard and the tablet split layout. The cloud network returned HTTP 403 for the public URL. Use the Pages API for build status and test the identical branch files locally.
 2. Ask a qualified instructor to review regional specimen matches, attachment diagrams and provisional A–D labels on OSPE Charts p. 46 against the original leader lines. Track decisions in a separate copy of the [review sheet](../site/sources/instructor-review.csv).
